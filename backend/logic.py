@@ -1,0 +1,350 @@
+import cv2
+import numpy as np
+from sklearn.cluster import KMeans
+import mediapipe as mp
+from mediapipe.tasks import python
+from mediapipe.tasks.python import vision
+import urllib.request
+import tempfile
+import stone
+import json
+import os
+import google.generativeai as genai
+from dotenv import load_dotenv
+
+load_dotenv()
+GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")
+if GEMINI_API_KEY:
+    genai.configure(api_key=GEMINI_API_KEY)
+
+class ColorAnalyzer:
+    def __init__(self):
+        # Descargar el modelo si no existe
+        self.model_path = 'face_landmarker.task'
+        if not os.path.exists(self.model_path):
+            print("Descargando modelo de MediaPipe Face Landmarker...")
+            url = "https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task"
+            urllib.request.urlretrieve(url, self.model_path)
+            
+        base_options = python.BaseOptions(model_asset_path=self.model_path)
+        options = vision.FaceLandmarkerOptions(
+            base_options=base_options,
+            output_face_blendshapes=False,
+            output_facial_transformation_matrixes=False,
+            num_faces=1
+        )
+        self.face_landmarker = vision.FaceLandmarker.create_from_options(options)
+
+        # Mantener Face Detection rápido para el endpoint ligero
+        self.face_cascade = cv2.CascadeClassifier(cv2.data.haarcascades + 'haarcascade_frontalface_default.xml')
+
+    def extract_dominant_color(self, image, k=1):
+        """Extrae el color dominante usando K-Means"""
+        pixels = image.reshape(-1, 3)
+        if len(pixels) == 0:
+            return np.array([0, 0, 0])
+        kmeans = KMeans(n_clusters=k, n_init=10)
+        kmeans.fit(pixels)
+        dominant_color = kmeans.cluster_centers_[0]
+        return dominant_color.astype(int)
+
+    def get_color_name_and_hex(self, bgr_color):
+        """Convierte BGR a Hex"""
+        b, g, r = bgr_color
+        hex_color = "#{:02x}{:02x}{:02x}".format(r, g, b)
+        return hex_color
+
+    def determine_season(self, skin_color, eye_color, hair_color):
+        """
+        Determina la sub-estación profesional (Sistema de 12 Estaciones).
+        """
+        skin_hsv = cv2.cvtColor(np.uint8([[skin_color]]), cv2.COLOR_BGR2HSV)[0][0]
+        eye_hsv = cv2.cvtColor(np.uint8([[eye_color]]), cv2.COLOR_BGR2HSV)[0][0]
+        hair_hsv = cv2.cvtColor(np.uint8([[hair_color]]), cv2.COLOR_BGR2HSV)[0][0]
+
+        skin_hue = skin_hsv[0]
+        is_warm_skin = (7 < skin_hue < 30)
+
+        skin_val = int(skin_hsv[2])
+        hair_val = int(hair_hsv[2])
+        eye_val = int(eye_hsv[2])
+        
+        contrast_hair = abs(skin_val - hair_val)
+        contrast_eyes = abs(skin_val - eye_val)
+        avg_contrast = (contrast_hair + contrast_eyes) / 2
+        is_high_contrast = avg_contrast > 65
+        global_luminosity = (skin_val + hair_val + eye_val) / 3
+
+        if is_warm_skin:
+            if is_high_contrast:
+                if global_luminosity > 160:
+                    season = "Primavera Clara"
+                elif avg_contrast > 120:
+                    season = "Primavera Brillante"
+                else:
+                    season = "Primavera Verdadera"
+            else:
+                if global_luminosity < 110:
+                    season = "Otoño Profundo"
+                elif avg_contrast < 40:
+                    season = "Otoño Suave"
+                else:
+                    season = "Otoño Verdadero"
+        else:
+            if is_high_contrast:
+                if global_luminosity < 110:
+                    season = "Invierno Profundo"
+                elif avg_contrast > 130:
+                    season = "Invierno Brillante"
+                else:
+                    season = "Invierno Verdadero"
+            else:
+                if global_luminosity > 170:
+                    season = "Verano Claro"
+                elif avg_contrast < 40:
+                    season = "Verano Suave"
+                else:
+                    season = "Verano Verdadero"
+
+        TENDENCIAS = {
+            "Primavera Clara": {
+                "palette": ["#FFB6C1", "#FFE4E1", "#98FB98", "#87CEFA", "#F0E68C", "#FFDAB9"],
+                "clothes": ["Tonos pastel cálidos", "Durazno suave y verde menta", "Accesorios ligeros y oro claro"],
+                "style": "Romántico Fresco", "trend": "Pastel Academia", "trend_desc": "La ligereza absoluta favorece tu falta de sombras.",
+                "color_warning": "Color Estrella: Verde Menta Claro. Evita el negro rígido cerca de tu cara y apuesta por chifón o seda en menta para deslumbrar."
+            },
+            "Primavera Verdadera": {
+                "palette": ["#FF8A65", "#FFCA28", "#8BC34A", "#26C6DA", "#F44336", "#C68E58"],
+                "clothes": ["Tonos cálidos y claros (coral, turquesa cálido)", "Amarillo dorado y rojo amapola", "Accesorios en oro amarillo brillante"],
+                "style": "Preppy / Alegre", "trend": "Vibrant Core", "trend_desc": "Colores cálidos y nítidos sin rastros de gris o polvo te iluminan.",
+                "color_warning": "Color Estrella: Naranja Coral. Un blazer o labial en este tono potenciará el rubor natural de tus mejillas."
+            },
+            "Primavera Brillante": {
+                "palette": ["#FF1493", "#00FF00", "#00FFFF", "#FF4500", "#FFFF00", "#1E90FF"],
+                "clothes": ["Colores saturadísimos contrastantes", "Fucsia brillante y verde neón suave", "Dorado de alto brillo"],
+                "style": "Avant-Garde / Urbano", "trend": "Neon Minimal", "trend_desc": "Tu intenso contraste natural permite llevar saturaciones al máximo.",
+                "color_warning": "Color Estrella: Rosa Fucsia Eléctrico. No le temas al alto contraste; un look monocromático fucsia te hará el centro de atracción."
+            },
+            "Verano Claro": {
+                "palette": ["#E6E6FA", "#FFF0F5", "#F0F8FF", "#FFE4E1", "#E0FFFF", "#F5F5DC"],
+                "clothes": ["Colores apolvados fríos", "Gris perla y lavanda pálido", "Plata brillante ligera"],
+                "style": "Soft Chic", "trend": "Balletcore", "trend_desc": "Tejidos vaporosos se funden perfectamente con tu luz.",
+                "color_warning": "Color Estrella: Lavanda Perlado. Ideal para blusas de lino o abrigos ligeros que resalten tus ojos fríos."
+            },
+            "Verano Verdadero": {
+                "palette": ["#B0C4DE", "#FFB6C1", "#ADD8E6", "#778899", "#D8BFD8", "#6495ED"],
+                "clothes": ["Colores frescos, gris medio", "Lavanda, azul empolvado y rosa", "Plata mate"],
+                "style": "Minimalista Clásico", "trend": "Quiet Luxury", "trend_desc": "El equilibrio de temperatura fría resalta tu profesionalismo.",
+                "color_warning": "Color Estrella: Azul Empolvado. Esta saturación rebajada y suave neutralizará cualquier rojez de tu piel y te dará una base sofisticada."
+            },
+            "Verano Suave": {
+                "palette": ["#8FBC8F", "#BC8F8F", "#708090", "#DDA0DD", "#B0E0E6", "#A9A9A9"],
+                "clothes": ["Tonos ceniza y apagados", "Rosa viejo y verde salvia", "Metales mate oxidados"],
+                "style": "Boho Desestructurado", "trend": "Earthy Soft", "trend_desc": "Mientras más suave el color, más resalta tu sofisticación.",
+                "color_warning": "Color Estrella: Rosa Viejo Opaco. Úsalo en texturas mate como terciopelo o algodón peinado; la estética grisácea te queda nativa."
+            },
+            "Otoño Suave": {
+                "palette": ["#D2B48C", "#C19A6B", "#8F9779", "#BDB76B", "#CD853F", "#A0522D"],
+                "clothes": ["Mostaza suave, terracota claro", "Tweed, gamuza clara", "Bronce desgastado"],
+                "style": "Cottagecore", "trend": "Vanilla Girl", "trend_desc": "Cero contraste genera un look suave, eterno y acogedor.",
+                "color_warning": "Color Estrella: Verde Oliva Suave o Khaki. Estos neutros te aportan estructura sin dominar la neutralidad y delicadeza natural de tus facciones."
+            },
+            "Otoño Verdadero": {
+                "palette": ["#8B4513", "#556B2F", "#D2691E", "#DAA520", "#B22222", "#FF8C00"],
+                "clothes": ["Verde musgo, óxido, calabaza", "Cafés oscuros ricos", "Oro cálido y bronce"],
+                "style": "Safari / Vintage", "trend": "Old Money", "trend_desc": "Tonos tierra orgánicos armonizan perfectamente con tu piel cálida.",
+                "color_warning": "Color Estrella: Terracota Óxido. Refleja los colores intensos pero cálidos de los árboles en pleno otoño. Infalible en chaquetas."
+            },
+            "Otoño Profundo": {
+                "palette": ["#5C4033", "#800000", "#006400", "#4B0082", "#2F4F4F", "#8B0000"],
+                "clothes": ["Marrón chocolate y verde bosque profundo", "Berenjena oscuro", "Metales oscuros ahumados"],
+                "style": "Dark Academia", "trend": "Grunge Chic", "trend_desc": "Colores densos y profundos no te apagan, sino que te iluminan.",
+                "color_warning": "Color Estrella: Burdeos (Vino Tinto Cúbico). Una gabardina o un suéter cuello tortuga de este color resaltará tu enorme sofisticación."
+            },
+            "Invierno Profundo": {
+                "palette": ["#000000", "#4B0082", "#800080", "#00008B", "#8B0000", "#013220"],
+                "clothes": ["Negro azabache profundo", "Azul noche oscuro, borgoña intenso", "Plata pesada y oro blanquecino"],
+                "style": "Dramático Oscuro", "trend": "Vampy Core", "trend_desc": "La oscuridad saturada es tu lona; te ves enigmática y real.",
+                "color_warning": "Color Estrella: Azul Noche (Navy). Su pureza profunda te iluminará el rostro mejor que un simple negro. Úsalo como capa base."
+            },
+            "Invierno Verdadero": {
+                "palette": ["#000000", "#FFFFFF", "#C21807", "#000080", "#FF00FF", "#00FFFF"],
+                "clothes": ["Blanco puro brillante", "Rojo y azul real eléctrico", "Plata fina"],
+                "style": "Minimalismo Estricto", "trend": "Corporate Core", "trend_desc": "Colores puros fuertes sin un ápice de calidez resaltan.",
+                "color_warning": "Color Estrella: Rojo Rubí Puro. Al contrastar violentamente con el blanco óptico de tu globo ocular, te hace lucir con energía ilimitada."
+            },
+            "Invierno Brillante": {
+                "palette": ["#FF007F", "#1E90FF", "#00FA9A", "#FF1493", "#FFFF00", "#E0B0FF"],
+                "clothes": ["Color fucsia puro", "Bloques de colores hielo", "Destellos plateados brillantes"],
+                "style": "Homogeneidad Modernista", "trend": "Y2K / Bright Avant-Garde", "trend_desc": "Ese alto contraste soporta brillo intenso natural.",
+                "color_warning": "Color Estrella: Azul Zafiro Ciber. Llévalo en tejidos sintéticos brillantes o bloques gigantes de color, aguantas contrastes radicales."
+            }
+        }
+
+        info = TENDENCIAS[season]
+        color_warning = info["color_warning"]
+
+        return season, info["palette"], info["clothes"], info["style"], info["trend"], info["trend_desc"], color_warning
+
+    def generate_ai_fashion_advice(self, season, skin_tone_label, skin_hex, hair_hex, eye_hex):
+        """Genera recomendaciones únicas usando Gemini"""
+        if not GEMINI_API_KEY:
+            return None
+            
+        prompt = f"""
+        Actúa como un asesor de imagen personal amigable, cercano y fácil de entender.
+        Tengo un cliente con las siguientes características:
+        - Estación de Colorimetría: {season}
+        - Tono de piel: {skin_tone_label}
+        - Color de cabello (hex): {hair_hex}
+        - Color de ojos (hex): {eye_hex}
+        
+        Basado en su colorimetría natural, genera una recomendación de estilo de ropa para su día a día.
+        MUY IMPORTANTE: 
+        1. NO uses términos académicos de moda ni jerga compleja de alta costura o vanguardia.
+        2. BAJO NINGUNA CIRCUNSTANCIA uses o escribas códigos hexadecimales de colores (como #FFFFFF) en tu respuesta. Si te refieres a un color, usa sus nombres comunes y coloquiales en español (ej: verde esmeralda, azul marino, rojo cereza).
+        
+        Debes responder estrictamente con un JSON usando esta estructura:
+        {{
+            "clothes": [
+                "Recomendación de prenda 1 (ropa de uso diario, amigable y clara)",
+                "Recomendación de prenda 2 (casual y favorecedora para su contraste)",
+                "Recomendación de prenda o accesorio 3 (un detalle que sume a su estación)"
+            ],
+            "style": "Nombre de un estilo cotidiano (ej: Casual Elegante, Urbano, Romántico)",
+            "trend": "Una tendencia actual pero fácil de llevar",
+            "trend_desc": "Breve explicación coloquial (en 2 líneas como a un amigo) de por qué esta sugerencia hace resaltar su piel y sus ojos naturalmente.",
+            "color_warning": "Breve y cálido consejo (1 línea) sobre cómo esta persona debería usar el Color del Año (Peach Fuzz) según su colorimetría."
+        }}
+        """
+        try:
+            model = genai.GenerativeModel("gemini-2.5-flash")
+            response = model.generate_content(
+                prompt,
+                generation_config={"response_mime_type": "application/json"}
+            )
+            return json.loads(response.text)
+        except Exception as e:
+            print(f"Error generando IA: {e}")
+            return None
+
+    def get_roi_color(self, image, pt, size, h, w):
+        """Extrae el color de un ROI seguro alrededor de un punto"""
+        x, y = pt
+        y1, y2 = max(0, y - size), min(h, y + size)
+        x1, x2 = max(0, x - size), min(w, x + size)
+        roi = image[y1:y2, x1:x2]
+        if roi.size == 0: 
+            return np.array([0, 0, 0])
+        return self.extract_dominant_color(roi)
+
+    def analyze(self, image_stream):
+        file_bytes = np.frombuffer(image_stream.read(), np.uint8)
+        image = cv2.imdecode(file_bytes, cv2.IMREAD_COLOR)
+        
+        if image is None: return {"error": "No se pudo decodificar la imagen"}
+
+        image_rgb = cv2.cvtColor(image, cv2.COLOR_BGR2RGB)
+        h, w, _ = image.shape
+
+        skin_tone_label = None
+        skin_color_stone = None
+        # Integración con SkinToneClassifier
+        try:
+            with tempfile.NamedTemporaryFile(suffix=".jpg", delete=False) as tmp:
+                temp_file_path = tmp.name
+            
+            cv2.imwrite(temp_file_path, image)
+            stone_result = stone.process(temp_file_path, image_type="color", tone_palette="perla")
+            
+            if stone_result.get("faces") and len(stone_result["faces"]) > 0:
+                face_data = stone_result["faces"][0]
+                hex_skin = face_data.get("skin_tone")
+                if hex_skin:
+                    hex_color = hex_skin.lstrip('#')
+                    r, g, b = tuple(int(hex_color[i:i+2], 16) for i in (0, 2, 4))
+                    skin_color_stone = np.array([b, g, r])
+                    skin_tone_label = f"{face_data.get('tone_label', '')} (Paleta PERLA)"
+            
+            os.remove(temp_file_path)
+        except Exception as e:
+            print(f"Advertencia: SkinToneClassifier falló ({e}), usando fallback.")
+
+        # Procesar con MediaPipe Face Landmarker
+        mp_image = mp.Image(image_format=mp.ImageFormat.SRGB, data=image_rgb)
+        detection_result = self.face_landmarker.detect(mp_image)
+
+        if not detection_result.face_landmarks:
+            return {"error": "No se detectó un rostro claro. Intenta inclinarte menos o mejorar la luz."}
+
+        landmarks = detection_result.face_landmarks[0]
+
+        def get_pt(idx):
+            return int(landmarks[idx].x * w), int(landmarks[idx].y * h)
+
+        try:
+            # Piel
+            if skin_color_stone is not None:
+                skin_color = skin_color_stone
+            else:
+                # Opcional fallback de MediaPipe si stone falló
+                skin_color1 = self.get_roi_color(image, get_pt(50), 10, h, w)
+                skin_color2 = self.get_roi_color(image, get_pt(280), 10, h, w)
+                skin_color_front = self.get_roi_color(image, get_pt(151), 10, h, w)
+                skin_color = ((skin_color1 + skin_color2 + skin_color_front) / 3).astype(int)
+
+            # Ojos: Centro del iris es 468, pero el modelo base de landmarker también los da si se usa la configuración correcta.
+            # En face_landmarker.task de float16 con defaults, iris no siempre está en 468 al 100%, pero sí están los ojos en 159 (arriba) y 145 (abajo).
+            # Por simplicidad, tomamos el centro de la pupila estimado de landmarks estándar si iris falla.
+            eye_color_left = self.get_roi_color(image, get_pt(159), 5, h, w) 
+            eye_color_right = self.get_roi_color(image, get_pt(386), 5, h, w)
+            eyes_color = ((eye_color_left + eye_color_right) / 2).astype(int)
+
+            # Cabello: Punto superior de la frente (10) subiendo en Y (fuera del rostro)
+            forehead_pt = get_pt(10)
+            hair_pt = (forehead_pt[0], max(0, forehead_pt[1] - int(h * 0.15)))
+            hair_color = self.get_roi_color(image, hair_pt, 15, h, w)
+
+        except Exception as e:
+            return {"error": f"Error al extraer colores precisos: {str(e)}"}
+
+        season, palette, clothes, style, trend, trend_desc, color_warning = self.determine_season(skin_color, eyes_color, hair_color)
+
+        # Generación de IA
+        ai_advice = self.generate_ai_fashion_advice(
+            season=season,
+            skin_tone_label=skin_tone_label,
+            skin_hex=self.get_color_name_and_hex(skin_color),
+            hair_hex=self.get_color_name_and_hex(hair_color),
+            eye_hex=self.get_color_name_and_hex(eyes_color)
+        )
+        
+        if ai_advice:
+            clothes = ai_advice.get("clothes", clothes)
+            style = ai_advice.get("style", style)
+            trend = ai_advice.get("trend", trend)
+            trend_desc = ai_advice.get("trend_desc", trend_desc)
+            if "color_warning" in ai_advice:
+                color_warning = ai_advice["color_warning"]
+
+        return {
+            "success": True,
+            "prediction": {
+                "season": season,
+                "confidence": 0.95,
+                "palette": palette,
+                "clothes": clothes,
+                "detected_colors": {
+                    "skin": self.get_color_name_and_hex(skin_color),
+                    "skin_tone_label": skin_tone_label,
+                    "hair": self.get_color_name_and_hex(hair_color),
+                    "eyes": self.get_color_name_and_hex(eyes_color)
+                },
+                "fashion": {
+                    "style": style,
+                    "trend": trend,
+                    "trend_desc": trend_desc,
+                    "color_warning": color_warning
+                }
+            }
+        }

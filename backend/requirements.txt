@@ -1,0 +1,11 @@
+flask
+flask-cors
+pandas
+numpy
+scikit-learn
+opencv-python-headless
+psycopg2-binary
+python-dotenv
+mediapipe
+skin-tone-classifier
+google-generativeai
