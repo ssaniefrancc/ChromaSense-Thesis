@@ -3,7 +3,7 @@ export const analyzeImage = async (file) => {
     formData.append('image', file);
 
     try {
-        const response = await fetch('http://localhost:5000/api/analyze', {
+        const response = await fetch(`/api/analyze`, {
             method: 'POST',
             body: formData,
         });
@@ -23,9 +23,9 @@ export const analyzeImage = async (file) => {
 export const detectFace = async (file) => {
     const formData = new FormData();
     formData.append('image', file);
-
+    
     try {
-        const response = await fetch('http://localhost:5000/api/detect_face', {
+        const response = await fetch(`/api/detect_face`, {
             method: 'POST',
             body: formData,
         });
