@@ -56,3 +56,6 @@ frontend/dist/
 
 # OS generated files
 Thumbs.db
+
+# Project generated files
+backend/uploads/

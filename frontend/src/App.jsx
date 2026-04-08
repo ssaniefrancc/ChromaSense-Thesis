@@ -6,7 +6,12 @@ import { UploadZone } from './components/UploadZone'
 import { Results } from './components/Results'
 import { AnalysisLoader } from './components/AnalysisLoader'
 import { WebcamCapture } from './components/WebcamCapture'
-import { analyzeImage } from './services/api'
+import { InitialSurvey } from './components/InitialSurvey'
+import { FinalSurvey } from './components/FinalSurvey'
+import { PrintTemplate } from './components/PrintTemplate'
+import { analyzeImage, createSession, submitFeedback } from './services/api'
+
+import { AnimatedBackground } from './components/AnimatedBackground'
 
 function App() {
     const [hasStarted, setHasStarted] = useState(false)
@@ -14,6 +19,10 @@ function App() {
     const [recommendation, setRecommendation] = useState(null)
     const [loading, setLoading] = useState(false)
     const [inputMode, setInputMode] = useState('upload')
+    const [showInitialSurvey, setShowInitialSurvey] = useState(false)
+    const [showFinalSurvey, setShowFinalSurvey] = useState(false)
+    const [sessionId, setSessionId] = useState(null)
+    const [userName, setUserName] = useState('')
 
     const clearImage = () => {
         setImage(null)
@@ -31,7 +40,7 @@ function App() {
         setRecommendation(null)
 
         try {
-            const data = await analyzeImage(file)
+            const data = await analyzeImage(file, sessionId)
 
             if (data.success && data.prediction) {
                 setRecommendation({
@@ -51,6 +60,7 @@ function App() {
 
     return (
         <div className="app-container">
+            <AnimatedBackground />
             {!hasStarted ? (
                 <div className="welcome-screen slide-up">
                     <div className="welcome-content">
@@ -63,17 +73,35 @@ function App() {
                         </p>
                         <button 
                             className="btn-start"
-                            onClick={() => setHasStarted(true)}
+                            onClick={() => setShowInitialSurvey(true)}
                         >
                             Comenzar
                         </button>
                     </div>
+                    {showInitialSurvey && (
+                        <InitialSurvey 
+                            onComplete={async (name, surveyData) => {
+                                setUserName(name);
+                                const response = await createSession(name, surveyData);
+                                if (response.success) {
+                                    setSessionId(response.sessionId);
+                                }
+                                setShowInitialSurvey(false);
+                                setHasStarted(true);
+                            }}
+                            onSkip={() => {
+                                setShowInitialSurvey(false);
+                                setHasStarted(true);
+                            }}
+                        />
+                    )}
                 </div>
             ) : (
                 <div className="main-layout fade-in">
                     <Sidebar 
                         inputMode={inputMode} 
                         onModeChange={handleModeChange} 
+                        hasRecommendation={recommendation !== null}
                     />
 
                     <main className="content-area">
@@ -97,6 +125,11 @@ function App() {
                             <div className="analysis-layout slide-up">
                                 <div className="results-scrollable">
                                     <Results recommendation={recommendation} />
+                                    <div className="results-actions" style={{textAlign: 'center', marginTop: '2rem'}}>
+                                        <button className="btn-action-glow" onClick={() => setShowFinalSurvey(true)}>
+                                            Finalizar y Valorar Experiencia
+                                        </button>
+                                    </div>
                                 </div>
                                 <div className="image-fixed-sidebar fade-in">
                                     <h3 className="sidebar-title">Fotografía Analizada</h3>
@@ -104,7 +137,25 @@ function App() {
                                 </div>
                             </div>
                         )}
+
+                        {showFinalSurvey && (
+                            <FinalSurvey 
+                                onSubmit={async (rating, comments) => {
+                                    if (sessionId) {
+                                        await submitFeedback(sessionId, rating, comments);
+                                    }
+                                }}
+                                onClose={() => {
+                                    setShowFinalSurvey(false);
+                                    setHasStarted(false); // Volver al inicio
+                                    clearImage();
+                                    setSessionId(null);
+                                }}
+                                onCancel={() => setShowFinalSurvey(false)}
+                            />
+                        )}
                     </main>
+                    <PrintTemplate userName={userName} image={image} recommendation={recommendation} />
                 </div>
             )}
         </div>

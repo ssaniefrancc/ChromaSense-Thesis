@@ -1,83 +1,119 @@
 import { Palette, Shirt, Sparkles, Check, TrendingUp, Loader2, Layout } from 'lucide-react';
 import { useEffect, useState } from 'react';
 
-const PinterestBoard = ({ season }) => {
-    // season vendrá directamente del backend como "Invierno Profundo", "Verano Claro", etc.
+const seasonImages = {
+    "Primavera Clara": [
+        "https://placehold.co/800x600/1e1e1e/8b5cf6?text=Paleta+Extendida",
+        "https://placehold.co/800x600/1e1e1e/8b5cf6?text=Patrones+Florales/Acuarela",
+        "https://placehold.co/800x600/1e1e1e/8b5cf6?text=Texturas:+Seda/Lino+Fino"
+    ],
+    "Primavera Verdadera": [
+        "https://placehold.co/800x600/1e1e1e/8b5cf6?text=Paleta+Extendida",
+        "https://placehold.co/800x600/1e1e1e/8b5cf6?text=Patrones+Florales/Acuarela",
+        "https://placehold.co/800x600/1e1e1e/8b5cf6?text=Texturas:+Seda/Lino+Fino"
+    ],
+    "Primavera Brillante": [
+        "https://placehold.co/800x600/1e1e1e/8b5cf6?text=Paleta+Extendida",
+        "https://placehold.co/800x600/1e1e1e/8b5cf6?text=Patrones+Abstractos+Claroscuros",
+        "https://placehold.co/800x600/1e1e1e/8b5cf6?text=Texturas:+Satinados/Telas+Luminosas"
+    ],
+    "Verano Claro": [
+        "https://placehold.co/800x600/1e1e1e/8b5cf6?text=Paleta+Extendida",
+        "https://placehold.co/800x600/1e1e1e/8b5cf6?text=Patrones+Pequeños/Orgánicos",
+        "https://placehold.co/800x600/1e1e1e/8b5cf6?text=Texturas:+Algodón/Fluidos+Mate"
+    ],
+    "Verano Verdadero": [
+        "https://placehold.co/800x600/1e1e1e/8b5cf6?text=Paleta+Extendida",
+        "https://placehold.co/800x600/1e1e1e/8b5cf6?text=Patrones+Pequeños/Orgánicos",
+        "https://placehold.co/800x600/1e1e1e/8b5cf6?text=Texturas:+Algodón/Fluidos+Mate"
+    ],
+    "Verano Suave": [
+        "https://placehold.co/800x600/1e1e1e/8b5cf6?text=Paleta+Extendida",
+        "https://placehold.co/800x600/1e1e1e/8b5cf6?text=Patrones+Difuminados/Tie-Dye+Suave",
+        "https://placehold.co/800x600/1e1e1e/8b5cf6?text=Texturas:+Lana+Fría/Mate"
+    ],
+    "Otoño Suave": [
+        "https://placehold.co/800x600/1e1e1e/8b5cf6?text=Paleta+Extendida",
+        "https://placehold.co/800x600/1e1e1e/8b5cf6?text=Patrones:+Cachemira+(Paisley)/Otoñales",
+        "https://placehold.co/800x600/1e1e1e/8b5cf6?text=Texturas:+Gamuza/Pana/Terciopelo"
+    ],
+    "Otoño Verdadero": [
+        "https://placehold.co/800x600/1e1e1e/8b5cf6?text=Paleta+Extendida",
+        "https://placehold.co/800x600/1e1e1e/8b5cf6?text=Patrones:+Cachemira+(Paisley)/Otoñales",
+        "https://placehold.co/800x600/1e1e1e/8b5cf6?text=Texturas:+Gamuza/Pana/Terciopelo"
+    ],
+    "Otoño Profundo": [
+        "https://placehold.co/800x600/1e1e1e/8b5cf6?text=Paleta+Extendida",
+        "https://placehold.co/800x600/1e1e1e/8b5cf6?text=Patrones:+Cuadros/Tartán/Densos",
+        "https://placehold.co/800x600/1e1e1e/8b5cf6?text=Texturas:+Cuero/Lanas+Gruesas"
+    ],
+    "Invierno Profundo": [
+        "https://placehold.co/800x600/1e1e1e/8b5cf6?text=Paleta+Extendida",
+        "https://placehold.co/800x600/1e1e1e/8b5cf6?text=Patrones:+Geométricos/Rayas+Contraste",
+        "https://placehold.co/800x600/1e1e1e/8b5cf6?text=Texturas:+Cuero+Liso/Tweed+Contraste"
+    ],
+    "Invierno Verdadero": [
+        "https://placehold.co/800x600/1e1e1e/8b5cf6?text=Paleta+Extendida",
+        "https://placehold.co/800x600/1e1e1e/8b5cf6?text=Patrones:+Geométricos/Color-Blocking",
+        "https://placehold.co/800x600/1e1e1e/8b5cf6?text=Texturas:+Acabados+Pulidos/Rígidos"
+    ],
+    "Invierno Brillante": [
+        "https://placehold.co/800x600/1e1e1e/8b5cf6?text=Paleta+Extendida",
+        "https://placehold.co/800x600/1e1e1e/8b5cf6?text=Patrones:+Abstractos+Alto+Contraste",
+        "https://placehold.co/800x600/1e1e1e/8b5cf6?text=Texturas:+Charol/Superficies+Reflectantes"
+    ]
+};
+
+const SeasonCarousel = ({ season }) => {
     const currentSeason = season || "Invierno Verdadero";
+    
+    // Obtenemos las imágenes para la estación actual
+    const images = seasonImages[currentSeason] || seasonImages["Invierno Verdadero"];
 
+    const [currentIndex, setCurrentIndex] = useState(0);
+
+    // Efecto para deslizar de forma automática
     useEffect(() => {
-        // Carga y ejecución del script de Pinterest
-        const loadPinterest = () => {
-            if (window.PinUtils) {
-                window.PinUtils.build();
-            } else {
-                const script = document.createElement('script');
-                script.src = 'https://assets.pinterest.com/js/pinit.js';
-                script.async = true;
-                script.defer = true;
-                script.dataset.pinBuild = "doBuild";
-                document.body.appendChild(script);
-            }
-        };
-        setTimeout(loadPinterest, 100);
-    }, [currentSeason]);
+        const interval = setInterval(() => {
+            setCurrentIndex((prevIndex) => 
+                prevIndex === images.length - 1 ? 0 : prevIndex + 1
+            );
+        }, 4000); // Cambia cada 4 segundos lentamente
 
-    // Diccionario de 12 tableros por sub-estación (DEBEN SER MODIFICADOS POR TI)
-    const boardUrls = {
-        "Primavera Clara": "https://www.pinterest.com/hushell5/primavera-clara/",
-        "Primavera Verdadera": "https://www.pinterest.com/hushell5/primavera-verdadera/",
-        "Primavera Brillante": "https://www.pinterest.com/hushell5/primavera-brillante/",
-        "Verano Claro": "https://www.pinterest.com/hushell5/verano-claro/",
-        "Verano Verdadero": "https://www.pinterest.com/hushell5/verano-verdadero/",
-        "Verano Suave": "https://www.pinterest.com/hushell5/verano-suave/",
-        "Otoño Suave": "https://www.pinterest.com/hushell5/oto%C3%B1o-suave/",
-        "Otoño Verdadero": "https://www.pinterest.com/hushell5/oto%C3%B1o-verdadero/",
-        "Otoño Profundo": "https://www.pinterest.com/hushell5/oto%C3%B1o-profundo/",
-        "Invierno Profundo": "https://www.pinterest.com/hushell5/invierno-profundo/",
-        "Invierno Verdadero": "https://www.pinterest.com/hushell5/invierno-verdadero/",
-        "Invierno Brillante": "https://www.pinterest.com/hushell5/invierno-brillante/"
-    };
-
-    const boardUrl = boardUrls[currentSeason] || boardUrls["Invierno Verdadero"];
-    const [isLoading, setIsLoading] = useState(true);
-
-    useEffect(() => {
-        setIsLoading(true);
-        // Timeout para quitar el efecto de carga después de que Pinterest procese
-        const timer = setTimeout(() => {
-            setIsLoading(false);
-        }, 1500);
-        return () => clearTimeout(timer);
-    }, [currentSeason]);
+        return () => clearInterval(interval);
+    }, [images.length]);
 
     return (
-        <div className="result-card pinterest-card" style={{ paddingBottom: '2rem' }}>
+        <div className="result-card carousel-card" style={{ paddingBottom: '2rem' }}>
             <h2 className="card-title" style={{ justifyContent: 'center' }}>
                 <Layout size={24} color="var(--primary-color)" />
-                Tu Moodboard Oficial
+                Guía Visual de Estilo
             </h2>
             <div style={{ textAlign: 'center', marginBottom: '2rem', color: 'var(--text-secondary)' }}>
-                <p>Inspiración visual curada especialmente para tu sub-estación: <strong style={{color: '#fff'}}>{currentSeason}</strong>.</p>
+                <p>Paleta, patrones y texturas ideales para tu piel: <strong style={{color: '#fff'}}>{currentSeason}</strong>.</p>
             </div>
 
-            <div className="pinterest-glass-container">
-                {isLoading && (
-                    <div className="pinterest-loader">
-                        <Loader2 className="spinning-icon" size={40} color="var(--primary-color)" />
-                        <p>Analizando estilos estacionales...</p>
-                    </div>
-                )}
-                <div style={{ opacity: isLoading ? 0 : 1, transition: 'opacity 1s ease-in-out', display: 'flex', justifyContent: 'center', width: '100%' }} key={currentSeason}>
-                    <a
-                        data-pin-do="embedBoard"
-                        data-pin-board-width="900"
-                        data-pin-scale-height="600"
-                        data-pin-scale-width="115"
-                        href={boardUrl}
-                    >
-                        Cargando tablero...
-                    </a>
+            <div className="carousel-glass-container">
+                <div 
+                    className="carousel-track" 
+                    style={{ transform: `translateX(-${currentIndex * 100}%)` }}
+                >
+                    {images.map((img, index) => (
+                        <div className="carousel-slide" key={index}>
+                            <img src={img} alt={`Look ${currentSeason} ${index + 1}`} className="carousel-image" />
+                        </div>
+                    ))}
                 </div>
+            </div>
+            
+            {/* Indicadores */}
+            <div className="carousel-dots">
+                {images.map((_, index) => (
+                    <div 
+                        key={index} 
+                        className={`carousel-dot ${currentIndex === index ? 'active' : ''}`}
+                    />
+                ))}
             </div>
         </div>
     );
@@ -155,7 +191,7 @@ export function Results({ recommendation }) {
                         </div>
                     </div>
 
-                    <PinterestBoard season={recommendation.season} />
+                    <SeasonCarousel season={recommendation.season} />
                 </>
             )}
         </section>

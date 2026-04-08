@@ -1,0 +1,151 @@
+.survey-modal-overlay {
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(0, 0, 0, 0.85);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    backdrop-filter: blur(5px);
+}
+
+.survey-modal {
+    background: #18181b;
+    padding: 3rem 2rem;
+    border-radius: 1.5rem;
+    width: 90%;
+    max-width: 500px;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+    border: 1px solid #3f3f46;
+    animation: scaleIn 0.3s ease-out;
+    text-align: center;
+}
+
+.survey-title {
+    font-size: 1.8rem;
+    color: #fff;
+    margin-bottom: 0.5rem;
+    font-weight: 600;
+}
+
+.survey-progress {
+    color: #8b5cf6;
+    font-size: 0.85rem;
+    margin-bottom: 2rem;
+    font-weight: 500;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+}
+
+.fade-in-step {
+    animation: fadeIn 0.4s ease-out;
+}
+
+.text-step-form input {
+    width: 100%;
+    padding: 1rem;
+    background: #27272a;
+    border: 2px solid #3f3f46;
+    border-radius: 0.75rem;
+    color: #fff;
+    font-size: 1.2rem;
+    text-align: center;
+    margin-bottom: 2rem;
+    transition: all 0.2s;
+}
+
+.text-step-form input:focus {
+    border-color: #8b5cf6;
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.3);
+}
+
+.grid-options {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1rem;
+}
+
+.grid-btn {
+    background: #27272a;
+    border: 1px solid #3f3f46;
+    color: #e4e4e7;
+    padding: 1.5rem 1rem;
+    border-radius: 1rem;
+    font-size: 1.05rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+    height: 100%;
+}
+
+.grid-btn:hover {
+    background: #3f3f46;
+    border-color: #8b5cf6;
+    transform: translateY(-2px);
+    color: #fff;
+}
+
+.grid-btn:active {
+    transform: translateY(0);
+}
+
+.survey-actions {
+    display: flex;
+    gap: 1rem;
+}
+
+.survey-actions button {
+    flex: 1;
+    padding: 1rem;
+    border-radius: 0.75rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-size: 1rem;
+}
+
+.btn-secondary {
+    background: transparent;
+    border: 1px solid #52525b;
+    color: #a1a1aa;
+}
+
+.btn-secondary:hover {
+    background: #27272a;
+    color: #fff;
+}
+
+.btn-primary {
+    background: #8b5cf6;
+    border: none;
+    color: white;
+}
+
+.btn-primary:hover {
+    background: #7c3aed;
+    box-shadow: 0 4px 12px rgba(139, 92, 246, 0.4);
+}
+
+.btn-skip-small {
+    margin-top: 2rem;
+    background: transparent;
+    border: none;
+    color: #71717a;
+    text-decoration: underline;
+    cursor: pointer;
+    font-size: 0.9rem;
+}
+.btn-skip-small:hover {
+    color: #a1a1aa;
+}
+
+@keyframes scaleIn {
+    from { transform: scale(0.95); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}

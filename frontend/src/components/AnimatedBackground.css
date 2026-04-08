@@ -1,0 +1,35 @@
+.animated-background {
+  width: 100vw;
+  height: 100vh;
+  /* Usamos el color de fondo original minimalista dark o el morado que pediste */
+  /* background: #3E1E68; si quieres exactamente el morado oscuro, si gustas lo combino */
+  background: var(--bg-color); /* Mantengo el fondo dark para que los modales glass destaquen */
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: -1;
+  overflow: hidden;
+}
+
+.animated-background span {
+  width: 20vmin;
+  height: 20vmin;
+  border-radius: 20vmin;
+  backface-visibility: hidden;
+  position: absolute;
+  animation-name: move-particles;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+@keyframes move-particles {
+  100% {
+    transform: translate3d(0, 0, 1px) rotate(360deg);
+  }
+}
+
+@media print {
+  .animated-background {
+    display: none !important;
+  }
+}

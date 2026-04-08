@@ -78,7 +78,7 @@ body {
   border: 1px solid var(--glass-border);
   border-radius: 32px;
   padding: 4rem 3rem;
-  box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
 }
 
 .welcome-logo-container {
@@ -89,7 +89,7 @@ body {
 }
 
 .welcome-logo-icon {
-  filter: drop-shadow(0 0 20px rgba(139,92,246,0.6));
+  filter: drop-shadow(0 0 20px rgba(139, 92, 246, 0.6));
 }
 
 .btn-start {
@@ -131,16 +131,36 @@ body {
   margin: 0 auto 3rem;
 }
 
-.slide-in-left { animation: slideInLeft 0.5s ease-out forwards; }
-@keyframes slideInLeft {
-  from { opacity: 0; transform: translateX(-50px); }
-  to { opacity: 1; transform: translateX(0); }
+.slide-in-left {
+  animation: slideInLeft 0.5s ease-out forwards;
 }
 
-.scale-in { animation: scaleIn 0.5s ease-out forwards; }
+@keyframes slideInLeft {
+  from {
+    opacity: 0;
+    transform: translateX(-50px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.scale-in {
+  animation: scaleIn 0.5s ease-out forwards;
+}
+
 @keyframes scaleIn {
-  from { opacity: 0; transform: scale(0.95); }
-  to { opacity: 1; transform: scale(1); }
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
 }
 
 /* Upload Area */
@@ -252,7 +272,7 @@ body {
   border: none;
   border-radius: 0;
   padding: 0;
-  box-shadow: -10px 0 30px rgba(0,0,0,0.5);
+  box-shadow: -10px 0 30px rgba(0, 0, 0, 0.5);
   flex-shrink: 0;
   overflow: hidden;
 }
@@ -267,7 +287,7 @@ body {
   color: white;
   text-align: center;
   z-index: 10;
-  text-shadow: 0 4px 15px rgba(0,0,0,0.9);
+  text-shadow: 0 4px 15px rgba(0, 0, 0, 0.9);
   margin: 0;
 }
 
@@ -421,7 +441,7 @@ body {
   padding: 3rem 2rem;
   display: flex;
   flex-direction: column;
-  box-shadow: 10px 0 30px rgba(0,0,0,0.2);
+  box-shadow: 10px 0 30px rgba(0, 0, 0, 0.2);
   position: sticky;
   top: 0;
   height: 100vh;
@@ -466,6 +486,7 @@ body {
   align-items: center;
   gap: 1rem;
   justify-content: flex-start;
+  width: 100%;
 }
 
 .sidebar-btn:hover {
@@ -478,6 +499,49 @@ body {
   background: var(--primary-gradient);
   color: white;
   border-color: transparent;
+  box-shadow: 0 4px 15px rgba(139, 92, 246, 0.4);
+}
+
+.sidebar-btn.active:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 25px rgba(139, 92, 246, 0.6);
+  background: var(--primary-gradient);
+  color: white;
+}
+
+.sidebar-btn.print-btn {
+  background: var(--primary-gradient);
+  color: white;
+  border: none;
+  box-shadow: 0 4px 15px rgba(139, 92, 246, 0.4);
+}
+
+.sidebar-btn.print-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 25px rgba(139, 92, 246, 0.6);
+  background: var(--primary-gradient);
+  color: white;
+}
+
+.btn-action-glow {
+  background: var(--primary-gradient);
+  color: white;
+  border: none;
+  padding: 1.2rem;
+  border-radius: 16px;
+  font-family: var(--font-body);
+  font-size: 1.15rem;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 4px 15px rgba(139, 92, 246, 0.4);
+  transition: all 0.3s ease;
+  width: 100%;
+  text-align: center;
+}
+
+.btn-action-glow:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 25px rgba(139, 92, 246, 0.6);
 }
 
 /* Webcam Capture */
@@ -659,44 +723,9 @@ body {
   flex-shrink: 0;
   margin-top: 2px;
 }
-/* Pinterest Integration */
-.pinterest-glass-container {
-  position: relative;
-  width: 100%;
-  min-height: 500px;
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 20px;
-  backdrop-filter: blur(12px);
-  overflow: hidden;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  margin: 1rem auto 0 auto;
-}
 
-.pinterest-loader {
-  position: absolute;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 1rem;
-  color: #E60023;
-  font-family: var(--font-heading);
-  z-index: 10;
-}
-
-.spinning-icon {
-  animation: spin 1s linear infinite;
-}
-
-@keyframes spin {
-  from { transform: rotate(0deg); }
-  to { transform: rotate(360deg); }
-}
-
-.pinterest-card {
+/* Carousel Integration */
+.carousel-card {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -705,29 +734,61 @@ body {
   box-shadow: none !important;
 }
 
-.pinterest-card .card-title {
-  justify-content: center;
+.carousel-glass-container {
+  position: relative;
+  width: 100%;
+  max-width: 800px;
+  aspect-ratio: 4/3;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 20px;
+  backdrop-filter: blur(12px);
+  overflow: hidden;
+  margin: 0 auto;
 }
 
-.btn-pinterest {
+.carousel-track {
   display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  background: linear-gradient(135deg, #E60023 0%, #a00018 100%);
-  color: white;
-  padding: 1rem 2.5rem;
-  border-radius: 9999px;
-  font-weight: 700;
-  text-decoration: none;
-  font-family: var(--font-body);
-  font-size: 1.1rem;
-  transition: all 0.3s ease;
-  box-shadow: 0 10px 25px rgba(230, 0, 35, 0.3);
+  width: 100%;
+  height: 100%;
+  transition: transform 0.8s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-.btn-pinterest:hover {
-  transform: translateY(-3px) scale(1.02);
-  box-shadow: 0 15px 35px rgba(230, 0, 35, 0.4);
+.carousel-slide {
+  flex: 0 0 100%;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.carousel-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 20px;
+}
+
+.carousel-dots {
+  display: flex;
+  justify-content: center;
+  gap: 0.8rem;
+  margin-top: 1.5rem;
+}
+
+.carousel-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.2);
+  transition: all 0.3s ease;
+}
+
+.carousel-dot.active {
+  background: var(--primary-color);
+  transform: scale(1.3);
+  box-shadow: 0 0 10px var(--primary-color);
 }
 
 /* Responsive */

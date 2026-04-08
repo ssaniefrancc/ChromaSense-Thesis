@@ -1,6 +1,9 @@
-export const analyzeImage = async (file) => {
+export const analyzeImage = async (file, sessionId = null) => {
     const formData = new FormData();
     formData.append('image', file);
+    if (sessionId) {
+        formData.append('sessionId', sessionId);
+    }
 
     try {
         const response = await fetch(`/api/analyze`, {
@@ -38,6 +41,34 @@ export const detectFace = async (file) => {
         return data;
     } catch (error) {
         console.error('Error in face detection:', error);
+        return { success: false };
+    }
+};
+
+export const createSession = async (userName, surveyData) => {
+    try {
+        const response = await fetch(`/api/sessions`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ userName, surveyData }),
+        });
+        return await response.json();
+    } catch (error) {
+        console.error('Error creating session:', error);
+        return { success: false };
+    }
+};
+
+export const submitFeedback = async (sessionId, rating, comments) => {
+    try {
+        const response = await fetch(`/api/sessions/${sessionId}/feedback`, {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ rating, comments }),
+        });
+        return await response.json();
+    } catch (error) {
+        console.error('Error submitting feedback:', error);
         return { success: false };
     }
 };

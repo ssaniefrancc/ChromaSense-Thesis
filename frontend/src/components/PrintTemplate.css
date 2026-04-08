@@ -1,0 +1,173 @@
+@page {
+    size: A4;
+    margin: 1cm;
+}
+
+.print-template {
+    display: none; /* Oculto en web, solo visible al imprimir */
+}
+
+@media print {
+    /* Hide the web app components */
+    .welcome-screen,
+    .left-sidebar,
+    .content-area,
+    .survey-modal-overlay,
+    .analysis-layout,
+    .sidebar {
+        display: none !important;
+    }
+
+    /* Force background color explicitly to white, kill gradient */
+    body, html, #root, .app-container, .main-layout {
+        background: white !important;
+        background-image: none !important;
+        color: black !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+        margin: 0 !important;
+        padding: 0 !important;
+        height: auto !important;
+        min-height: 0 !important;
+        width: 100% !important;
+    }
+
+    /* Bring PrintTemplate back to the visible world */
+    .print-template {
+        display: flex !important;
+        flex-direction: column;
+        width: 100%;
+        height: 100%;
+        max-height: 100vh;
+        color: black !important;
+        font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    .print-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        margin-bottom: 1rem;
+    }
+
+    .print-name-section {
+        flex: 1;
+        padding-top: 1rem;
+    }
+
+    .print-name {
+        font-size: 2rem;
+        font-weight: bold;
+        margin: 0 0 0.3rem 0;
+        color: #000;
+        text-transform: capitalize;
+    }
+
+    .print-divider {
+        height: 3px;
+        background-color: #000;
+        width: 100%;
+        max-width: 400px;
+    }
+
+    .print-photo-section {
+        margin-left: 2rem;
+    }
+
+    .print-photo {
+        width: 140px;
+        height: 175px;
+        object-fit: cover;
+        border: 2px solid #000;
+        border-radius: 6px;
+    }
+
+    .print-body {
+        display: flex;
+        flex-direction: column;
+        gap: 0.8rem;
+    }
+
+    .print-data-row {
+        page-break-inside: avoid;
+        break-inside: avoid;
+    }
+
+    .print-data-row h2 {
+        font-size: 1.1rem;
+        margin: 0 0 0.3rem 0;
+        color: #333;
+    }
+
+    .print-data-row p {
+        font-size: 0.95rem;
+        margin: 0;
+        line-height: 1.4;
+    }
+
+    .print-text-large {
+        font-size: 1.3rem !important;
+        font-weight: bold;
+        color: #8b5cf6 !important;
+    }
+
+    .print-trend-desc {
+        color: #555 !important;
+        font-style: italic;
+        margin-top: 0.2rem !important;
+    }
+
+    .print-palette {
+        display: flex;
+        gap: 1rem;
+        flex-wrap: wrap;
+    }
+
+    .print-color-swatch-wrapper {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 0.3rem;
+    }
+
+    .print-color-swatch {
+        width: 50px;
+        height: 50px;
+        border-radius: 50%;
+        border: 1px solid #ccc;
+    }
+
+    .print-color-hex {
+        font-size: 0.8rem;
+        color: #666;
+    }
+
+    .print-clothes-list {
+        margin: 0;
+        padding-left: 1.5rem;
+    }
+
+    .print-clothes-list li {
+        font-size: 0.95rem;
+        margin-bottom: 0.3rem;
+    }
+
+    .print-warning-box {
+        margin-top: 0.5rem;
+        padding: 1rem;
+        border: 2px dashed #000;
+        background-color: #f9f9f9 !important;
+        border-radius: 8px;
+    }
+
+    .print-footer {
+        margin-top: auto;
+        padding-top: 1rem;
+        text-align: center;
+        font-size: 1rem;
+        color: #888;
+        font-weight: bold;
+    }
+}
