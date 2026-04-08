@@ -186,11 +186,20 @@ class ColorAnalyzer:
 
         return season, info["palette"], info["clothes"], info["style"], info["trend"], info["trend_desc"], color_warning
 
-    def generate_ai_fashion_advice(self, season, skin_tone_label, skin_hex, hair_hex, eye_hex):
+    def generate_ai_fashion_advice(self, season, skin_tone_label, skin_hex, hair_hex, eye_hex, fav_color=None, fav_style=None):
         """Genera recomendaciones únicas usando Gemini"""
         if not GEMINI_API_KEY:
             return None
             
+        preferences_text = ""
+        if fav_color or fav_style:
+            preferences_text = "\nPreferencias y contexto del cliente:"
+            if fav_color:
+                 preferences_text += f"\n- Su color favorito: {fav_color}"
+            if fav_style:
+                 preferences_text += f"\n- Su Estilo de Moda: {fav_style}"
+            preferences_text += "\n\nCRÍTICO: Debes integrar TODO en tu consejo. Genera recomendaciones donde mezcles prendas clave de su 'Estilo de Moda', pero sugiere piezas o colores que enfaticen maravillosamente su 'Tono de piel'. Si es posible, incluye prendas en su 'color favorito' y explica por qué en ese color particular resalta los subtonos de su piel."
+
         prompt = f"""
         Actúa como un asesor de imagen personal amigable, cercano y fácil de entender.
         Tengo un cliente con las siguientes características:
@@ -198,8 +207,9 @@ class ColorAnalyzer:
         - Tono de piel: {skin_tone_label}
         - Color de cabello (hex): {hair_hex}
         - Color de ojos (hex): {eye_hex}
+        {preferences_text}
         
-        Basado en su colorimetría natural, genera una recomendación de estilo de ropa para su día a día.
+        Basado en su colorimetría natural y preferencias, genera una recomendación de estilo de ropa para su día a día.
         MUY IMPORTANTE: 
         1. NO uses términos académicos de moda ni jerga compleja de alta costura o vanguardia.
         2. BAJO NINGUNA CIRCUNSTANCIA uses o escribas códigos hexadecimales de colores (como #FFFFFF) en tu respuesta. Si te refieres a un color, usa sus nombres comunes y coloquiales en español (ej: verde esmeralda, azul marino, rojo cereza).
@@ -238,7 +248,7 @@ class ColorAnalyzer:
             return np.array([0, 0, 0])
         return self.extract_dominant_color(roi)
 
-    def analyze(self, image_stream):
+    def analyze(self, image_stream, user_prefs=None):
         file_bytes = np.frombuffer(image_stream.read(), np.uint8)
         image = cv2.imdecode(file_bytes, cv2.IMREAD_COLOR)
         
@@ -310,13 +320,19 @@ class ColorAnalyzer:
 
         season, palette, clothes, style, trend, trend_desc, color_warning = self.determine_season(skin_color, eyes_color, hair_color)
 
+        user_prefs = user_prefs or {}
+        fav_color = user_prefs.get('favoriteColor')
+        fav_style = user_prefs.get('favoriteStyle')
+
         # Generación de IA
         ai_advice = self.generate_ai_fashion_advice(
             season=season,
             skin_tone_label=skin_tone_label,
             skin_hex=self.get_color_name_and_hex(skin_color),
             hair_hex=self.get_color_name_and_hex(hair_color),
-            eye_hex=self.get_color_name_and_hex(eyes_color)
+            eye_hex=self.get_color_name_and_hex(eyes_color),
+            fav_color=fav_color,
+            fav_style=fav_style
         )
         
         if ai_advice:

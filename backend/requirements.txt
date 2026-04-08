@@ -9,3 +9,4 @@ python-dotenv
 mediapipe
 skin-tone-classifier
 google-generativeai
+Flask-SQLAlchemy
