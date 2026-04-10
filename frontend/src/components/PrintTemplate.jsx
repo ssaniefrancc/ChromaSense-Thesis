@@ -1,8 +1,11 @@
 import React from 'react';
 import './PrintTemplate.css';
+import { seasonData } from '../data/seasons';
 
 export const PrintTemplate = ({ userName, image, recommendation }) => {
     if (!recommendation) return null;
+
+    const extraData = seasonData[recommendation.season] || null;
 
     return (
         <div className="print-template">
@@ -35,9 +38,21 @@ export const PrintTemplate = ({ userName, image, recommendation }) => {
                 </div>
 
                 <div className="print-data-row">
-                    <h2>Estilo Sugerido:</h2>
-                    <p>{recommendation.fashion?.style} - {recommendation.fashion?.trend}</p>
-                    <p className="print-trend-desc">{recommendation.fashion?.trend_desc}</p>
+                    <div className="print-flex-row">
+                        <div className="print-flex-col">
+                            <h2>Estilo Sugerido:</h2>
+                            <p>{recommendation.fashion?.style} - {recommendation.fashion?.trend}</p>
+                            <p className="print-trend-desc">{recommendation.fashion?.trend_desc}</p>
+                        </div>
+                        
+                        {extraData && (
+                            <div className="print-flex-col">
+                                <h2>Materiales y Estampados:</h2>
+                                <p><strong>Telas:</strong> {extraData.textures.join(', ')}</p>
+                                <p><strong>Estampados:</strong> {extraData.patterns.join(', ')}</p>
+                            </div>
+                        )}
+                    </div>
                 </div>
 
                 <div className="print-data-row">

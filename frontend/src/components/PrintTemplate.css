@@ -113,10 +113,21 @@
         color: #8b5cf6 !important;
     }
 
+    .print-flex-row {
+        display: flex;
+        gap: 2rem;
+        width: 100%;
+    }
+
+    .print-flex-col {
+        flex: 1;
+    }
+
     .print-trend-desc {
         color: #555 !important;
         font-style: italic;
         margin-top: 0.2rem !important;
+        font-size: 0.85rem !important;
     }
 
     .print-palette {

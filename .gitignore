@@ -59,3 +59,13 @@ Thumbs.db
 
 # Project generated files
 backend/uploads/
+backend/face_landmarker.task
+
+# Streamlit
+.streamlit/
+
+# Temporary and Compressed files
+*.rar
+*.zip
+*.7z
+*.log

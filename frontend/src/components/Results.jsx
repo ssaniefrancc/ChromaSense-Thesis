@@ -1,119 +1,57 @@
-import { Palette, Shirt, Sparkles, Check, TrendingUp, Loader2, Layout } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { Palette, Shirt, Sparkles, Check, TrendingUp, Layout, Scroll, Gem } from 'lucide-react';
+import { useState } from 'react';
+import { seasonData } from '../data/seasons';
 
-const seasonImages = {
-    "Primavera Clara": [
-        "https://placehold.co/800x600/1e1e1e/8b5cf6?text=Paleta+Extendida",
-        "https://placehold.co/800x600/1e1e1e/8b5cf6?text=Patrones+Florales/Acuarela",
-        "https://placehold.co/800x600/1e1e1e/8b5cf6?text=Texturas:+Seda/Lino+Fino"
-    ],
-    "Primavera Verdadera": [
-        "https://placehold.co/800x600/1e1e1e/8b5cf6?text=Paleta+Extendida",
-        "https://placehold.co/800x600/1e1e1e/8b5cf6?text=Patrones+Florales/Acuarela",
-        "https://placehold.co/800x600/1e1e1e/8b5cf6?text=Texturas:+Seda/Lino+Fino"
-    ],
-    "Primavera Brillante": [
-        "https://placehold.co/800x600/1e1e1e/8b5cf6?text=Paleta+Extendida",
-        "https://placehold.co/800x600/1e1e1e/8b5cf6?text=Patrones+Abstractos+Claroscuros",
-        "https://placehold.co/800x600/1e1e1e/8b5cf6?text=Texturas:+Satinados/Telas+Luminosas"
-    ],
-    "Verano Claro": [
-        "https://placehold.co/800x600/1e1e1e/8b5cf6?text=Paleta+Extendida",
-        "https://placehold.co/800x600/1e1e1e/8b5cf6?text=Patrones+Pequeños/Orgánicos",
-        "https://placehold.co/800x600/1e1e1e/8b5cf6?text=Texturas:+Algodón/Fluidos+Mate"
-    ],
-    "Verano Verdadero": [
-        "https://placehold.co/800x600/1e1e1e/8b5cf6?text=Paleta+Extendida",
-        "https://placehold.co/800x600/1e1e1e/8b5cf6?text=Patrones+Pequeños/Orgánicos",
-        "https://placehold.co/800x600/1e1e1e/8b5cf6?text=Texturas:+Algodón/Fluidos+Mate"
-    ],
-    "Verano Suave": [
-        "https://placehold.co/800x600/1e1e1e/8b5cf6?text=Paleta+Extendida",
-        "https://placehold.co/800x600/1e1e1e/8b5cf6?text=Patrones+Difuminados/Tie-Dye+Suave",
-        "https://placehold.co/800x600/1e1e1e/8b5cf6?text=Texturas:+Lana+Fría/Mate"
-    ],
-    "Otoño Suave": [
-        "https://placehold.co/800x600/1e1e1e/8b5cf6?text=Paleta+Extendida",
-        "https://placehold.co/800x600/1e1e1e/8b5cf6?text=Patrones:+Cachemira+(Paisley)/Otoñales",
-        "https://placehold.co/800x600/1e1e1e/8b5cf6?text=Texturas:+Gamuza/Pana/Terciopelo"
-    ],
-    "Otoño Verdadero": [
-        "https://placehold.co/800x600/1e1e1e/8b5cf6?text=Paleta+Extendida",
-        "https://placehold.co/800x600/1e1e1e/8b5cf6?text=Patrones:+Cachemira+(Paisley)/Otoñales",
-        "https://placehold.co/800x600/1e1e1e/8b5cf6?text=Texturas:+Gamuza/Pana/Terciopelo"
-    ],
-    "Otoño Profundo": [
-        "https://placehold.co/800x600/1e1e1e/8b5cf6?text=Paleta+Extendida",
-        "https://placehold.co/800x600/1e1e1e/8b5cf6?text=Patrones:+Cuadros/Tartán/Densos",
-        "https://placehold.co/800x600/1e1e1e/8b5cf6?text=Texturas:+Cuero/Lanas+Gruesas"
-    ],
-    "Invierno Profundo": [
-        "https://placehold.co/800x600/1e1e1e/8b5cf6?text=Paleta+Extendida",
-        "https://placehold.co/800x600/1e1e1e/8b5cf6?text=Patrones:+Geométricos/Rayas+Contraste",
-        "https://placehold.co/800x600/1e1e1e/8b5cf6?text=Texturas:+Cuero+Liso/Tweed+Contraste"
-    ],
-    "Invierno Verdadero": [
-        "https://placehold.co/800x600/1e1e1e/8b5cf6?text=Paleta+Extendida",
-        "https://placehold.co/800x600/1e1e1e/8b5cf6?text=Patrones:+Geométricos/Color-Blocking",
-        "https://placehold.co/800x600/1e1e1e/8b5cf6?text=Texturas:+Acabados+Pulidos/Rígidos"
-    ],
-    "Invierno Brillante": [
-        "https://placehold.co/800x600/1e1e1e/8b5cf6?text=Paleta+Extendida",
-        "https://placehold.co/800x600/1e1e1e/8b5cf6?text=Patrones:+Abstractos+Alto+Contraste",
-        "https://placehold.co/800x600/1e1e1e/8b5cf6?text=Texturas:+Charol/Superficies+Reflectantes"
-    ]
+const MaterialDetails = ({ data }) => {
+    return (
+        <div className="material-details">
+            <div className="material-group">
+                <h3 className="material-subtitle">
+                    <Scroll size={18} color="var(--primary-color)" />
+                    Estampados Recomendados
+                </h3>
+                <div className="tag-container">
+                    {data.patterns.map((item, index) => (
+                        <span key={index} className="material-tag">{item}</span>
+                    ))}
+                </div>
+            </div>
+            <div className="material-group">
+                <h3 className="material-subtitle">
+                    <Gem size={18} color="var(--secondary-color)" />
+                    Texturas y Telas
+                </h3>
+                <div className="tag-container">
+                    {data.textures.map((item, index) => (
+                        <span key={index} className="material-tag">{item}</span>
+                    ))}
+                </div>
+            </div>
+        </div>
+    );
 };
 
-const SeasonCarousel = ({ season }) => {
+const VisualGuide = ({ season }) => {
     const currentSeason = season || "Invierno Verdadero";
-    
-    // Obtenemos las imágenes para la estación actual
-    const images = seasonImages[currentSeason] || seasonImages["Invierno Verdadero"];
-
-    const [currentIndex, setCurrentIndex] = useState(0);
-
-    // Efecto para deslizar de forma automática
-    useEffect(() => {
-        const interval = setInterval(() => {
-            setCurrentIndex((prevIndex) => 
-                prevIndex === images.length - 1 ? 0 : prevIndex + 1
-            );
-        }, 4000); // Cambia cada 4 segundos lentamente
-
-        return () => clearInterval(interval);
-    }, [images.length]);
+    const data = seasonData[currentSeason] || seasonData["Invierno Verdadero"];
 
     return (
-        <div className="result-card carousel-card" style={{ paddingBottom: '2rem' }}>
+        <div className="result-card visual-guide-card">
             <h2 className="card-title" style={{ justifyContent: 'center' }}>
                 <Layout size={24} color="var(--primary-color)" />
                 Guía Visual de Estilo
             </h2>
-            <div style={{ textAlign: 'center', marginBottom: '2rem', color: 'var(--text-secondary)' }}>
-                <p>Paleta, patrones y texturas ideales para tu piel: <strong style={{color: '#fff'}}>{currentSeason}</strong>.</p>
+            <div style={{ textAlign: 'center', marginBottom: '1.5rem', color: 'var(--text-secondary)' }}>
+                <p>Análisis de materiales y paleta para: <strong style={{ color: '#fff' }}>{currentSeason}</strong>.</p>
             </div>
 
-            <div className="carousel-glass-container">
-                <div 
-                    className="carousel-track" 
-                    style={{ transform: `translateX(-${currentIndex * 100}%)` }}
-                >
-                    {images.map((img, index) => (
-                        <div className="carousel-slide" key={index}>
-                            <img src={img} alt={`Look ${currentSeason} ${index + 1}`} className="carousel-image" />
-                        </div>
-                    ))}
+            <div className="visual-guide-content">
+                <div className="palette-image-container">
+                    <img src={data.palette} alt={`Paleta ${currentSeason}`} className="visual-palette-img" />
+                    <div className="palette-label">Paleta de Referencia</div>
                 </div>
-            </div>
-            
-            {/* Indicadores */}
-            <div className="carousel-dots">
-                {images.map((_, index) => (
-                    <div 
-                        key={index} 
-                        className={`carousel-dot ${currentIndex === index ? 'active' : ''}`}
-                    />
-                ))}
+                
+                <MaterialDetails data={data} />
             </div>
         </div>
     );
@@ -191,9 +129,9 @@ export function Results({ recommendation }) {
                         </div>
                     </div>
 
-                    <SeasonCarousel season={recommendation.season} />
+                    <VisualGuide season={recommendation.season} />
                 </>
             )}
         </section>
-    )
+    );
 }
