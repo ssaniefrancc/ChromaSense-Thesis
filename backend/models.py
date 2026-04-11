@@ -23,7 +23,7 @@ class AnalysisSession(db.Model):
     final_comments = db.Column(db.Text, nullable=True)
     
     # Metadatos del sistema
-    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+    created_at = db.Column(db.DateTime, default=datetime.now)
 
     def to_dict(self):
         return {

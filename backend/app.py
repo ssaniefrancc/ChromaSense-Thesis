@@ -131,7 +131,10 @@ def analyze_image():
                     analysis_session.photo_filepath = f"uploads/{unique_name}"
                 
                 analysis_session.detected_season = prediction.get('season')
-                analysis_session.color_palette = prediction.get('palette')
+                analysis_session.color_palette = {
+                    "seasonal": prediction.get('palette'),
+                    "detected": prediction.get('detected_colors')
+                }
                 
                 fashion_info = prediction.get('fashion', {})
                 ai_text = f"Estilo: {fashion_info.get('style')} | Prendas: {', '.join(prediction.get('clothes', []))} | Consejo: {fashion_info.get('color_warning')}"
