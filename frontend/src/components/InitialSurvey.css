@@ -37,6 +37,14 @@
     text-transform: uppercase;
 }
 
+.survey-subtitle {
+    color: #a1a1aa;
+    font-size: 0.85rem;
+    margin-top: -1rem;
+    margin-bottom: 1rem;
+    font-style: italic;
+}
+
 .fade-in-step {
     animation: fadeIn 0.4s ease-out;
 }
@@ -92,6 +100,11 @@
     color: #c4b5fd;
     box-shadow: 0 0 0 2px rgba(139, 92, 246, 0.35), 0 4px 14px rgba(139, 92, 246, 0.2);
     transform: translateY(-2px);
+}
+
+.grid-btn-check {
+    font-weight: 700;
+    color: #a78bfa;
 }
 
 .grid-btn.selected:hover {

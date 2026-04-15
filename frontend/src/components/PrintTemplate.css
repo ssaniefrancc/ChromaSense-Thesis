@@ -55,6 +55,16 @@
 .print-template .print-color-hex { font-size: 0.8rem; color: #666; }
 .print-template .print-clothes-list { margin: 0; padding-left: 1.5rem; }
 .print-template .print-clothes-list li { font-size: 0.95rem; margin-bottom: 0.3rem; color: #000; }
+
+.print-template .print-trend-container { display: flex; gap: 2rem; margin-top: 0.5rem; }
+.print-template .print-trend-season { flex: 1; }
+.print-template .print-trend-season h3 { font-size: 0.95rem; margin: 0 0 0.5rem 0; color: #444; border-bottom: 1px solid #eee; padding-bottom: 2px; }
+.print-template .print-trend-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.6rem; }
+.print-template .print-trend-item { display: flex; flex-direction: column; align-items: center; gap: 0.2rem; }
+.print-template .print-trend-swatch { width: 35px; height: 35px; border-radius: 6px; border: 1px solid #eee; }
+.print-template .print-trend-name { font-size: 0.75rem; text-align: center; color: #444; font-weight: 500; }
+.print-template .print-trend-stars { font-size: 0.7rem; color: #fbbf24; line-height: 1; margin-top: -2px; }
+
 .print-template .print-warning-box {
     margin-top: 0.5rem; padding: 1rem;
     border: 2px dashed #000; background-color: #f9f9f9; border-radius: 8px;
@@ -220,6 +230,58 @@
     .print-clothes-list li {
         font-size: 0.95rem;
         margin-bottom: 0.3rem;
+    }
+
+    .print-trend-container {
+        display: flex;
+        gap: 2rem;
+        margin-top: 0.5rem;
+    }
+
+    .print-trend-season {
+        flex: 1;
+    }
+
+    .print-trend-season h3 {
+        font-size: 0.95rem;
+        margin: 0 0 0.5rem 0;
+        color: #444;
+        border-bottom: 1px solid #eee;
+        padding-bottom: 2px;
+    }
+
+    .print-trend-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 0.6rem;
+    }
+
+    .print-trend-item {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 0.2rem;
+    }
+
+    .print-trend-swatch {
+        width: 35px;
+        height: 35px;
+        border-radius: 6px;
+        border: 1px solid #eee;
+    }
+
+    .print-trend-name {
+        font-size: 0.75rem;
+        text-align: center;
+        color: #444;
+        font-weight: 500;
+    }
+
+    .print-trend-stars {
+        font-size: 0.7rem;
+        color: #fbbf24;
+        line-height: 1;
+        margin-top: -2px;
     }
 
     .print-warning-box {

@@ -1,11 +1,12 @@
 import React from 'react';
 import './PrintTemplate.css';
-import { seasonData } from '../data/seasons';
+import { seasonData, trendColors2025, seasonTrendFit } from '../data/seasons';
 
 export const PrintTemplate = ({ userName, image, recommendation }) => {
     if (!recommendation) return null;
 
     const extraData = seasonData[recommendation.season] || null;
+    const trendFit = seasonTrendFit[recommendation.season] || null;
 
     return (
         <div className="print-template">
@@ -36,6 +37,33 @@ export const PrintTemplate = ({ userName, image, recommendation }) => {
                         ))}
                     </div>
                 </div>
+
+                {trendFit && (
+                    <div className="print-data-row">
+                        <h2>Colores Recomendados por Temporada:</h2>
+                        <div className="print-trend-container">
+                            {['ss25', 'aw25'].map(period => (
+                                <div key={period} className="print-trend-season">
+                                    <h3>{trendColors2025[period].label}:</h3>
+                                    <div className="print-trend-grid">
+                                        {trendFit[period].map(({ idx, fit }) => {
+                                            const color = trendColors2025[period].colors[idx];
+                                            return (
+                                                <div key={idx} className="print-trend-item">
+                                                    <div className="print-trend-swatch" style={{ backgroundColor: color.hex }}></div>
+                                                    <span className="print-trend-name">{color.name}</span>
+                                                    <div className="print-trend-stars">
+                                                        {'★'.repeat(fit)}{'☆'.repeat(3-fit)}
+                                                    </div>
+                                                </div>
+                                            );
+                                        })}
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+                )}
 
                 <div className="print-data-row">
                     <div className="print-flex-row">

@@ -839,6 +839,137 @@ body {
   }
 }
 
+/* ─── Trend Colors 2025 ─────────────────────────────── */
+.trend-card {
+  border: 1px solid rgba(167, 139, 250, 0.25);
+  background: linear-gradient(135deg, rgba(30, 30, 30, 0.9) 0%, rgba(20, 15, 35, 0.95) 100%) !important;
+}
+
+.trend-card-desc {
+  color: var(--text-secondary);
+  font-size: 0.97rem;
+  margin: -0.5rem 0 1.5rem;
+  line-height: 1.6;
+}
+
+.trend-tabs {
+  display: flex;
+  gap: 0.75rem;
+  margin-bottom: 1.5rem;
+  flex-wrap: wrap;
+}
+
+.trend-tab {
+  flex: 1;
+  min-width: 160px;
+  padding: 0.7rem 1.2rem;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 12px;
+  color: var(--text-secondary);
+  font-family: var(--font-body);
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.25s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+.trend-tab:hover {
+  background: rgba(139, 92, 246, 0.1);
+  border-color: rgba(139, 92, 246, 0.3);
+  color: var(--text-primary);
+}
+
+.trend-tab.active {
+  background: rgba(139, 92, 246, 0.18);
+  border-color: var(--primary-color);
+  color: #e9d5ff;
+  box-shadow: 0 0 0 2px rgba(139, 92, 246, 0.2);
+}
+
+.trend-tab-badge {
+  background: #fbbf24;
+  color: #1a1a1a;
+  font-size: 0.65rem;
+  font-weight: 700;
+  padding: 0.15rem 0.45rem;
+  border-radius: 999px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.trend-swatch-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.trend-swatch {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.4rem;
+  cursor: default;
+}
+
+.trend-swatch-circle {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  border: 3px solid rgba(255, 255, 255, 0.1);
+  transition: transform 0.2s ease, border-color 0.2s ease;
+  flex-shrink: 0;
+}
+
+.trend-swatch:hover .trend-swatch-circle {
+  transform: scale(1.12);
+  border-color: rgba(255, 255, 255, 0.35);
+}
+
+.trend-swatch-name {
+  font-size: 0.72rem;
+  color: var(--text-secondary);
+  text-align: center;
+  line-height: 1.3;
+  max-width: 68px;
+}
+
+.trend-fit-stars {
+  display: flex;
+  gap: 2px;
+  align-items: center;
+}
+
+.trend-legend {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.78rem;
+  color: #6b7280;
+  margin-top: 0.25rem;
+}
+
+@media (max-width: 600px) {
+  .trend-swatch-grid {
+    grid-template-columns: repeat(5, 1fr);
+    gap: 0.5rem;
+  }
+  .trend-swatch-circle {
+    width: 40px;
+    height: 40px;
+  }
+  .trend-swatch-name {
+    font-size: 0.62rem;
+    max-width: 52px;
+  }
+}
+
+
 /* Responsive */
 @media (max-width: 768px) {
   .hero-title {

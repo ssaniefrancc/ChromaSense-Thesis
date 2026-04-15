@@ -8,8 +8,8 @@ export const InitialSurvey = ({ onComplete, onSkip }) => {
         hairColor: '',
         isDyed: '',
         eyeColor: '',
-        favoriteColor: '',
-        favoriteStyle: ''
+        favoriteColor: [],
+        favoriteStyle: []
     });
     const [pendingValue, setPendingValue] = useState('');
 
@@ -55,12 +55,14 @@ export const InitialSurvey = ({ onComplete, onSkip }) => {
         },
         {
             id: 'favoriteColor',
-            title: '¿Cuál es la familia de colores que más te gusta vestir?',
+            title: '¿Qué familias de colores te gusta vestir?',
+            subtitle: 'Puedes elegir más de uno',
             type: 'grid',
+            multi: true,
             options: [
                 { label: 'Neutros (Negro, Blanco, Gris)', value: 'neutros' },
                 { label: 'Tonos Tierra (Marrón, Beige)', value: 'tierra' },
-                { label: 'Rojos y Calidos', value: 'rojos' },
+                { label: 'Rojos y Cálidos', value: 'rojos' },
                 { label: 'Azules y Fríos', value: 'azules' },
                 { label: 'Verdes', value: 'verdes' },
                 { label: 'Morados y Púrpura', value: 'morados' },
@@ -70,8 +72,10 @@ export const InitialSurvey = ({ onComplete, onSkip }) => {
         },
         {
             id: 'favoriteStyle',
-            title: 'Elige tu Estilo de Moda Favorito',
+            title: 'Elige tus Estilos de Moda Favoritos',
+            subtitle: 'Puedes elegir más de uno',
             type: 'grid',
+            multi: true,
             options: [
                 { label: 'Minimalista', value: 'minimalista' },
                 { label: 'Streetwear', value: 'streetwear' },
@@ -116,17 +120,32 @@ export const InitialSurvey = ({ onComplete, onSkip }) => {
     };
 
     const handleOptionSelect = (value) => {
-        setPendingValue(value);
+        if (currentQuestion.multi) {
+            // Toggle en array para selección múltiple
+            const current = Array.isArray(pendingValue) ? pendingValue : 
+                (Array.isArray(formData[currentQuestion.id]) ? [...formData[currentQuestion.id]] : []);
+            const updated = current.includes(value)
+                ? current.filter(v => v !== value)
+                : [...current, value];
+            setPendingValue(updated);
+        } else {
+            setPendingValue(value);
+        }
     };
 
     const handleGridNext = () => {
-        const value = pendingValue || formData[currentQuestion.id];
-        if (value) {
+        const value = (pendingValue !== '' && pendingValue !== undefined && !(Array.isArray(pendingValue) && pendingValue.length === 0))
+            ? pendingValue
+            : formData[currentQuestion.id];
+        const isValid = Array.isArray(value) ? value.length > 0 : !!value;
+        if (isValid) {
             handleNext(value);
         }
     };
 
-    const currentGridValue = pendingValue || formData[currentQuestion.id] || '';
+    const currentGridValue = (pendingValue !== '' && pendingValue !== undefined)
+        ? pendingValue
+        : formData[currentQuestion.id] ?? (currentQuestion.multi ? [] : '');
 
     const handleTextSubmit = (e) => {
         e.preventDefault();
@@ -135,10 +154,27 @@ export const InitialSurvey = ({ onComplete, onSkip }) => {
         }
     };
 
+    const isSelected = (value) => {
+        if (currentQuestion.multi) {
+            return Array.isArray(currentGridValue) && currentGridValue.includes(value);
+        }
+        return currentGridValue === value;
+    };
+
+    const isNextEnabled = () => {
+        if (currentQuestion.multi) {
+            return Array.isArray(currentGridValue) && currentGridValue.length > 0;
+        }
+        return !!currentGridValue;
+    };
+
     return (
         <div className="survey-modal-overlay">
             <div className="survey-modal">
                 <h2 className="survey-title">{currentQuestion.title}</h2>
+                {currentQuestion.subtitle && (
+                    <p className="survey-subtitle">{currentQuestion.subtitle}</p>
+                )}
                 <div className="survey-progress">Paso {step + 1} de {questions.length}</div>
                 
                 <div className="survey-content fade-in-step" key={step}>
@@ -163,9 +199,12 @@ export const InitialSurvey = ({ onComplete, onSkip }) => {
                                 {currentQuestion.options.map(opt => (
                                     <button 
                                         key={opt.value} 
-                                        className={`grid-btn${currentGridValue === opt.value ? ' selected' : ''}`}
+                                        className={`grid-btn${isSelected(opt.value) ? ' selected' : ''}`}
                                         onClick={() => handleOptionSelect(opt.value)}
                                     >
+                                        {currentQuestion.multi && isSelected(opt.value) && (
+                                            <span className="grid-btn-check">✓ </span>
+                                        )}
                                         {opt.label}
                                     </button>
                                 ))}
@@ -180,7 +219,7 @@ export const InitialSurvey = ({ onComplete, onSkip }) => {
                                     type="button"
                                     className="btn-primary btn-next-grid"
                                     onClick={handleGridNext}
-                                    disabled={!currentGridValue}
+                                    disabled={!isNextEnabled()}
                                 >
                                     {step === questions.length - 1 ? 'Finalizar' : 'Siguiente →'}
                                 </button>

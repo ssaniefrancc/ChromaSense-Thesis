@@ -329,8 +329,11 @@ class ColorAnalyzer:
         season, palette, clothes, style, trend, trend_desc, color_warning = self.determine_season(skin_color, eyes_color, hair_color)
 
         user_prefs = user_prefs or {}
-        fav_color = user_prefs.get('favoriteColor')
-        fav_style = user_prefs.get('favoriteStyle')
+        fav_color_raw = user_prefs.get('favoriteColor')
+        fav_style_raw = user_prefs.get('favoriteStyle')
+        # Soporte de selección múltiple: convertir array a string legible
+        fav_color = ', '.join(fav_color_raw) if isinstance(fav_color_raw, list) else fav_color_raw
+        fav_style = ', '.join(fav_style_raw) if isinstance(fav_style_raw, list) else fav_style_raw
 
         # Generación de IA
         ai_advice = self.generate_ai_fashion_advice(

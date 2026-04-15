@@ -1,6 +1,6 @@
-import { Palette, Shirt, Sparkles, Check, TrendingUp, Layout, Scroll, Gem } from 'lucide-react';
+import { Palette, Shirt, Sparkles, Check, TrendingUp, Layout, Scroll, Gem, Star, CalendarDays } from 'lucide-react';
 import { useState } from 'react';
-import { seasonData } from '../data/seasons';
+import { seasonData, trendColors2025, seasonTrendFit } from '../data/seasons';
 
 const MaterialDetails = ({ data }) => {
     return (
@@ -57,6 +57,86 @@ const VisualGuide = ({ season }) => {
     );
 };
 
+// Determina la temporada de moda actual según el mes (hemisferio sur)
+const getCurrentFashionSeason = () => {
+    const month = new Date().getMonth() + 1; // 1-12
+    // En el hemisferio sur: Mar-Ago → AW25 es la temporada en uso
+    return (month >= 3 && month <= 8) ? 'aw25' : 'ss25';
+};
+
+const FitStars = ({ fit }) => (
+    <span className="trend-fit-stars">
+        {[1, 2, 3].map(i => (
+            <Star
+                key={i}
+                size={10}
+                fill={i <= fit ? '#fbbf24' : 'transparent'}
+                color={i <= fit ? '#fbbf24' : '#4b5563'}
+            />
+        ))}
+    </span>
+);
+
+const TrendColors = ({ season }) => {
+    const currentFashionSeason = getCurrentFashionSeason();
+    const [activeTab, setActiveTab] = useState(currentFashionSeason);
+
+    const fitData = seasonTrendFit[season] || seasonTrendFit["Invierno Verdadero"];
+    const tabColors = trendColors2025[activeTab];
+    const fitItems = fitData[activeTab];
+
+    const swatches = fitItems.map(({ idx, fit }) => ({
+        ...tabColors.colors[idx],
+        fit
+    }));
+
+    return (
+        <div className="result-card trend-card">
+            <h2 className="card-title">
+                <CalendarDays size={24} color="var(--secondary-color)" />
+                Colores Recomendados por Temporada
+            </h2>
+            <p className="trend-card-desc">
+                Colores de pasarela que armonizan con tu colorimetría <strong>{season}</strong>, organizados por temporada de moda.
+            </p>
+
+            {/* Tabs */}
+            <div className="trend-tabs">
+                {(['ss25', 'aw25']).map(tab => (
+                    <button
+                        key={tab}
+                        className={`trend-tab${activeTab === tab ? ' active' : ''}`}
+                        onClick={() => setActiveTab(tab)}
+                    >
+                        {trendColors2025[tab].label}
+                        {tab === currentFashionSeason && (
+                            <span className="trend-tab-badge">Actual</span>
+                        )}
+                    </button>
+                ))}
+            </div>
+
+            {/* Swatches grid */}
+            <div className="trend-swatch-grid">
+                {swatches.map((color, i) => (
+                    <div key={i} className="trend-swatch" title={`${color.hex}`}>
+                        <div
+                            className="trend-swatch-circle"
+                            style={{ backgroundColor: color.hex }}
+                        />
+                        <span className="trend-swatch-name">{color.name}</span>
+                        <FitStars fit={color.fit} />
+                    </div>
+                ))}
+            </div>
+
+            <p className="trend-legend">
+                <Star size={11} fill="#fbbf24" color="#fbbf24" /> compatibilidad con tu sub-estación
+            </p>
+        </div>
+    );
+};
+
 export function Results({ recommendation }) {
     if (!recommendation) return null;
 
@@ -88,6 +168,9 @@ export function Results({ recommendation }) {
                     ))}
                 </div>
             </div>
+
+            {/* Nueva sección: Tendencias 2025 */}
+            <TrendColors season={recommendation.season} />
 
             <div className="result-card">
                 <h2 className="card-title">
