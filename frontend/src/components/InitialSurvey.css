@@ -149,3 +149,37 @@
     from { opacity: 0; transform: translateY(10px); }
     to { opacity: 1; transform: translateY(0); }
 }
+
+/* Responsive adjustments */
+@media (max-width: 600px) {
+    .survey-modal {
+        padding: 1.5rem 1rem;
+        width: 95%;
+        max-height: 85dvh;
+        overflow-y: auto;
+    }
+    
+    .survey-title {
+        font-size: 1.4rem;
+    }
+    
+    .survey-progress {
+        margin-bottom: 1.25rem;
+    }
+
+    .grid-btn {
+        padding: 1rem 0.5rem;
+        font-size: 0.95rem;
+    }
+
+    .text-step-form input {
+        font-size: 1.1rem;
+        padding: 0.8rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .survey-actions button {
+        padding: 0.8rem;
+        font-size: 0.95rem;
+    }
+}

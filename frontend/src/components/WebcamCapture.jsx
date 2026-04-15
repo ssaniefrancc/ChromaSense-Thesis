@@ -140,6 +140,10 @@ export function WebcamCapture({ onPhotoTaken }) {
                         )}
                     </div>
                     
+                    <div className="webcam-warning" style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', textAlign: 'center', marginTop: '1rem', padding: '0 1rem' }}>
+                        <span style={{color: 'var(--brand-primary)'}}>✨ Tip:</span> Para un análisis 100% preciso, quítate los lentes oscuros y ubícate en un lugar con buena iluminación natural.
+                    </div>
+                    
                     <div className="webcam-controls">
                         <p className={`detection-status ${!isDetecting ? 'success' : ''}`}>
                             {isDetecting ? <RefreshCw className="spin-icon" size={16} /> : null}

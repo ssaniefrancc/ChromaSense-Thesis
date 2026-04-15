@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Sparkles } from 'lucide-react'
+import { Sparkles, Printer } from 'lucide-react'
 import './index.css'
 import { Sidebar } from './components/Sidebar'
 import { UploadZone } from './components/UploadZone'
@@ -150,12 +150,24 @@ function App() {
                                     <Results recommendation={recommendation} />
                                     <div className="results-actions" style={{textAlign: 'center', marginTop: '3rem', padding: '2.5rem', background: 'rgba(139, 92, 246, 0.08)', borderRadius: '24px', border: '1px solid rgba(139, 92, 246, 0.2)', boxShadow: '0 10px 30px rgba(0,0,0,0.2)'}}>
                                         <h3 style={{fontFamily: 'var(--font-heading)', fontSize: '1.5rem', marginBottom: '0.5rem', color: 'var(--text-primary)'}}>¿Terminaste de revisar tu informe?</h3>
-                                        <p style={{fontSize: '1.05rem', color: 'var(--text-secondary)', marginBottom: '2rem', maxWidth: '600px', margin: '0 auto 2rem auto', lineHeight: '1.6'}}>
-                                            Te recomendamos descargar el <strong style={{color: 'var(--secondary-color)'}}>Reporte PDF</strong> desde el menú izquierdo. Al finalizar, nos ayudarías muchísimo dejando una breve reseña de tu experiencia para seguir mejorando.
+                                        <p style={{fontSize: '1.05rem', color: 'var(--text-secondary)', marginBottom: '2rem', maxWidth: '600px', margin: '0 auto', lineHeight: '1.6'}}>
+                                            Te recomendamos descargar el <strong style={{color: 'var(--secondary-color)'}}>Reporte PDF</strong> para guardarlo. Al finalizar, nos ayudarías muchísimo dejando una breve reseña de tu experiencia para seguir mejorando.
                                         </p>
-                                        <button className="btn-action-glow pulse-glow" onClick={() => setShowFinalSurvey(true)}>
-                                            Finalizar y Valorar Experiencia
-                                        </button>
+                                        
+                                        <div style={{ display: 'flex', gap: '1rem', justifyContent: 'center', flexWrap: 'wrap', marginTop: '2rem' }}>
+                                            <button 
+                                                className="btn-action-glow pulse-border-glow" 
+                                                style={{background: 'rgba(255,255,255,0.05)', color: 'var(--text-primary)', border: '1px solid var(--primary-color)', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.5rem'}}
+                                                onClick={() => window.print()}
+                                            >
+                                                <Printer size={20} />
+                                                Descargar PDF
+                                            </button>
+                                            
+                                            <button className="btn-action-glow pulse-glow" onClick={() => setShowFinalSurvey(true)}>
+                                                Finalizar y Valorar
+                                            </button>
+                                        </div>
                                     </div>
                                 </div>
                                 <div className="image-fixed-sidebar fade-in">

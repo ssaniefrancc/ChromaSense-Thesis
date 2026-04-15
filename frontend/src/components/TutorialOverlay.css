@@ -88,3 +88,27 @@
     transform: translateY(-2px);
     box-shadow: 0 8px 25px rgba(139, 92, 246, 0.6);
 }
+
+@media (max-width: 768px) {
+    .tutorial-tooltip {
+        width: calc(100vw - 2rem);
+        padding: 1.5rem;
+        left: 1rem !important; /* Force override to center/fit it */
+        top: auto !important; /* Ignore React calculated top */
+        bottom: 120px !important; /* Pin just above the bottom nav */
+        transform: none !important;
+    }
+
+    .tooltip-arrow {
+        /* Re-enable arrow pointing DOWN to the buttons */
+        display: block !important;
+        top: auto;
+        bottom: -24px;
+        left: 50%;
+        transform: translateX(-50%);
+        border-top: 12px solid var(--primary-color);
+        border-bottom: 12px solid transparent; 
+        border-right: 12px solid transparent; 
+        border-left: 12px solid transparent; 
+    }
+}

@@ -41,10 +41,13 @@ export function TutorialOverlay({ targetId, text, onClose }) {
     if (!rect) return null;
 
     const padding = 12;
-    const t = Math.max(0, rect.top - padding);
-    const l = Math.max(0, rect.left - padding);
-    const w = rect.width + padding * 2;
-    const h = rect.height + padding * 2;
+    const borderThick = 4; // Asegura margen para que el brillo no se salga de la pantalla
+    const t = Math.max(borderThick, rect.top - padding);
+    const l = Math.max(borderThick, rect.left - padding);
+    
+    // Clamp ancho y alto para que `right` y `bottom` caigan firmemente DENTRO de la pantalla
+    const w = Math.min(windowSize.w - l - borderThick, rect.width + padding * 2);
+    const h = Math.min(windowSize.h - t - borderThick, rect.height + padding * 2);
     
     const r = l + w;
     const b = t + h;

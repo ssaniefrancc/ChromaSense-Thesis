@@ -106,73 +106,73 @@ class ColorAnalyzer:
                 "palette": ["#FFB6C1", "#FFE4E1", "#98FB98", "#87CEFA", "#F0E68C", "#FFDAB9"],
                 "clothes": ["Tonos pastel cálidos", "Durazno suave y verde menta", "Accesorios ligeros y oro claro"],
                 "style": "Romántico Fresco", "trend": "Pastel Academia", "trend_desc": "La ligereza absoluta favorece tu falta de sombras.",
-                "color_warning": "Color Estrella: Verde Menta Claro. Evita el negro rígido cerca de tu cara y apuesta por chifón o seda en menta para deslumbrar."
+                "color_warning": "Atrevete con colores joya ultra-saturados; tu colorimetria soporta fucsias y esmeraldas perfectos."
             },
             "Primavera Verdadera": {
                 "palette": ["#FF8A65", "#FFCA28", "#8BC34A", "#26C6DA", "#F44336", "#C68E58"],
                 "clothes": ["Tonos cálidos y claros (coral, turquesa cálido)", "Amarillo dorado y rojo amapola", "Accesorios en oro amarillo brillante"],
                 "style": "Preppy / Alegre", "trend": "Vibrant Core", "trend_desc": "Colores cálidos y nítidos sin rastros de gris o polvo te iluminan.",
-                "color_warning": "Color Estrella: Naranja Coral. Un blazer o labial en este tono potenciará el rubor natural de tus mejillas."
+                "color_warning": "Un collar dorado o un labial coral calido reavivara tu brillo primaveral al instante."
             },
             "Primavera Brillante": {
                 "palette": ["#FF1493", "#00FF00", "#00FFFF", "#FF4500", "#FFFF00", "#1E90FF"],
                 "clothes": ["Colores saturadísimos contrastantes", "Fucsia brillante y verde neón suave", "Dorado de alto brillo"],
                 "style": "Avant-Garde / Urbano", "trend": "Neon Minimal", "trend_desc": "Tu intenso contraste natural permite llevar saturaciones al máximo.",
-                "color_warning": "Color Estrella: Rosa Fucsia Eléctrico. No le temas al alto contraste; un look monocromático fucsia te hará el centro de atracción."
+                "color_warning": "Usa el alto contraste a tu favor: bloquea un color vibrante como el fucsia con un turquesa."
             },
             "Verano Claro": {
                 "palette": ["#E6E6FA", "#FFF0F5", "#F0F8FF", "#FFE4E1", "#E0FFFF", "#F5F5DC"],
                 "clothes": ["Colores apolvados fríos", "Gris perla y lavanda pálido", "Plata brillante ligera"],
                 "style": "Soft Chic", "trend": "Balletcore", "trend_desc": "Tejidos vaporosos se funden perfectamente con tu luz.",
-                "color_warning": "Color Estrella: Lavanda Perlado. Ideal para blusas de lino o abrigos ligeros que resalten tus ojos fríos."
+                "color_warning": "Tus aliados son detalles en plata; haran brillar tus tonos frios sin endurecer tu rostro."
             },
             "Verano Verdadero": {
                 "palette": ["#B0C4DE", "#FFB6C1", "#ADD8E6", "#778899", "#D8BFD8", "#6495ED"],
                 "clothes": ["Colores frescos, gris medio", "Lavanda, azul empolvado y rosa", "Plata mate"],
                 "style": "Minimalista Clásico", "trend": "Quiet Luxury", "trend_desc": "El equilibrio de temperatura fría resalta tu profesionalismo.",
-                "color_warning": "Color Estrella: Azul Empolvado. Esta saturación rebajada y suave neutralizará cualquier rojez de tu piel y te dará una base sofisticada."
+                "color_warning": "Manten el contraste bajo combinando diferentes tonos de azul para una elegancia relajada."
             },
             "Verano Suave": {
                 "palette": ["#8FBC8F", "#BC8F8F", "#708090", "#DDA0DD", "#B0E0E6", "#A9A9A9"],
                 "clothes": ["Tonos ceniza y apagados", "Rosa viejo y verde salvia", "Metales mate oxidados"],
                 "style": "Boho Desestructurado", "trend": "Earthy Soft", "trend_desc": "Mientras más suave el color, más resalta tu sofisticación.",
-                "color_warning": "Color Estrella: Rosa Viejo Opaco. Úsalo en texturas mate como terciopelo o algodón peinado; la estética grisácea te queda nativa."
+                "color_warning": "Un maquillaje en tonos malva polvo conectara perfectamente con la sutileza de tu mirada."
             },
             "Otoño Suave": {
                 "palette": ["#D2B48C", "#C19A6B", "#8F9779", "#BDB76B", "#CD853F", "#A0522D"],
                 "clothes": ["Mostaza suave, terracota claro", "Tweed, gamuza clara", "Bronce desgastado"],
                 "style": "Cottagecore", "trend": "Vanilla Girl", "trend_desc": "Cero contraste genera un look suave, eterno y acogedor.",
-                "color_warning": "Color Estrella: Verde Oliva Suave o Khaki. Estos neutros te aportan estructura sin dominar la neutralidad y delicadeza natural de tus facciones."
+                "color_warning": "Añade textura (como lino o gamuza) en colores terrosos para enriquecer tu bajo contraste."
             },
             "Otoño Verdadero": {
                 "palette": ["#8B4513", "#556B2F", "#D2691E", "#DAA520", "#B22222", "#FF8C00"],
                 "clothes": ["Verde musgo, óxido, calabaza", "Cafés oscuros ricos", "Oro cálido y bronce"],
                 "style": "Safari / Vintage", "trend": "Old Money", "trend_desc": "Tonos tierra orgánicos armonizan perfectamente con tu piel cálida.",
-                "color_warning": "Color Estrella: Terracota Óxido. Refleja los colores intensos pero cálidos de los árboles en pleno otoño. Infalible en chaquetas."
+                "color_warning": "El metal bronce avejentado en tus accesorios resaltara magicamente los matices calidos de tu piel."
             },
             "Otoño Profundo": {
                 "palette": ["#5C4033", "#800000", "#006400", "#4B0082", "#2F4F4F", "#8B0000"],
                 "clothes": ["Marrón chocolate y verde bosque profundo", "Berenjena oscuro", "Metales oscuros ahumados"],
                 "style": "Dark Academia", "trend": "Grunge Chic", "trend_desc": "Colores densos y profundos no te apagan, sino que te iluminan.",
-                "color_warning": "Color Estrella: Burdeos (Vino Tinto Cúbico). Una gabardina o un suéter cuello tortuga de este color resaltará tu enorme sofisticación."
+                "color_warning": "Aplica colores oscuros y ricos; un verde bosque profundo destacara tus ojos notablemente."
             },
             "Invierno Profundo": {
                 "palette": ["#000000", "#4B0082", "#800080", "#00008B", "#8B0000", "#013220"],
                 "clothes": ["Negro azabache profundo", "Azul noche oscuro, borgoña intenso", "Plata pesada y oro blanquecino"],
                 "style": "Dramático Oscuro", "trend": "Vampy Core", "trend_desc": "La oscuridad saturada es tu lona; te ves enigmática y real.",
-                "color_warning": "Color Estrella: Azul Noche (Navy). Su pureza profunda te iluminará el rostro mejor que un simple negro. Úsalo como capa base."
+                "color_warning": "Al vestirte oscuro, acompañalo de un labial burdeos frio o joyas de plata pura."
             },
             "Invierno Verdadero": {
                 "palette": ["#000000", "#FFFFFF", "#C21807", "#000080", "#FF00FF", "#00FFFF"],
                 "clothes": ["Blanco puro brillante", "Rojo y azul real eléctrico", "Plata fina"],
                 "style": "Minimalismo Estricto", "trend": "Corporate Core", "trend_desc": "Colores puros fuertes sin un ápice de calidez resaltan.",
-                "color_warning": "Color Estrella: Rojo Rubí Puro. Al contrastar violentamente con el blanco óptico de tu globo ocular, te hace lucir con energía ilimitada."
+                "color_warning": "El contraste es tu arma secreta: blanco puro y negro resaltaran tu claridad fria."
             },
             "Invierno Brillante": {
                 "palette": ["#FF007F", "#1E90FF", "#00FA9A", "#FF1493", "#FFFF00", "#E0B0FF"],
                 "clothes": ["Color fucsia puro", "Bloques de colores hielo", "Destellos plateados brillantes"],
                 "style": "Homogeneidad Modernista", "trend": "Y2K / Bright Avant-Garde", "trend_desc": "Ese alto contraste soporta brillo intenso natural.",
-                "color_warning": "Color Estrella: Azul Zafiro Ciber. Llévalo en tejidos sintéticos brillantes o bloques gigantes de color, aguantas contrastes radicales."
+                "color_warning": "Atrevete con colores joya ultra-saturados; tu colorimetria soporta fucsias y esmeraldas perfectos."
             }
         }
 
