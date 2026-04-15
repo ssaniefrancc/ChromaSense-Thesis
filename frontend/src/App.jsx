@@ -33,6 +33,7 @@ function App() {
         setRecommendation(null)
     }
 
+
     const handleModeChange = (mode) => {
         setInputMode(mode)
         clearImage()

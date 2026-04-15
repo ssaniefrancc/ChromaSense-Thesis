@@ -11,6 +11,7 @@ export const InitialSurvey = ({ onComplete, onSkip }) => {
         favoriteColor: '',
         favoriteStyle: ''
     });
+    const [pendingValue, setPendingValue] = useState('');
 
     const questions = [
         {
@@ -91,6 +92,7 @@ export const InitialSurvey = ({ onComplete, onSkip }) => {
     const handleNext = (value) => {
         const newData = { ...formData, [currentQuestion.id]: value };
         setFormData(newData);
+        setPendingValue('');
         
         if (step < questions.length - 1) {
             setStep(step + 1);
@@ -106,6 +108,26 @@ export const InitialSurvey = ({ onComplete, onSkip }) => {
         }
     };
 
+    const handleBack = () => {
+        if (step > 0) {
+            setPendingValue(formData[questions[step - 1].id] || '');
+            setStep(step - 1);
+        }
+    };
+
+    const handleOptionSelect = (value) => {
+        setPendingValue(value);
+    };
+
+    const handleGridNext = () => {
+        const value = pendingValue || formData[currentQuestion.id];
+        if (value) {
+            handleNext(value);
+        }
+    };
+
+    const currentGridValue = pendingValue || formData[currentQuestion.id] || '';
+
     const handleTextSubmit = (e) => {
         e.preventDefault();
         if (formData.userName.trim() !== '') {
@@ -119,7 +141,7 @@ export const InitialSurvey = ({ onComplete, onSkip }) => {
                 <h2 className="survey-title">{currentQuestion.title}</h2>
                 <div className="survey-progress">Paso {step + 1} de {questions.length}</div>
                 
-                <div className="survey-content fade-in-step">
+                <div className="survey-content fade-in-step" key={step}>
                     {currentQuestion.type === 'text' ? (
                         <form onSubmit={handleTextSubmit} className="text-step-form">
                             <input 
@@ -136,17 +158,34 @@ export const InitialSurvey = ({ onComplete, onSkip }) => {
                             </div>
                         </form>
                     ) : (
-                        <div className="grid-options">
-                            {currentQuestion.options.map(opt => (
-                                <button 
-                                    key={opt.value} 
-                                    className="grid-btn"
-                                    onClick={() => handleNext(opt.value)}
+                        <>
+                            <div className="grid-options">
+                                {currentQuestion.options.map(opt => (
+                                    <button 
+                                        key={opt.value} 
+                                        className={`grid-btn${currentGridValue === opt.value ? ' selected' : ''}`}
+                                        onClick={() => handleOptionSelect(opt.value)}
+                                    >
+                                        {opt.label}
+                                    </button>
+                                ))}
+                            </div>
+                            <div className="survey-grid-actions">
+                                {step > 0 && (
+                                    <button type="button" className="btn-back" onClick={handleBack}>
+                                        ← Atrás
+                                    </button>
+                                )}
+                                <button
+                                    type="button"
+                                    className="btn-primary btn-next-grid"
+                                    onClick={handleGridNext}
+                                    disabled={!currentGridValue}
                                 >
-                                    {opt.label}
+                                    {step === questions.length - 1 ? 'Finalizar' : 'Siguiente →'}
                                 </button>
-                            ))}
-                        </div>
+                            </div>
+                        </>
                     )}
                 </div>
 

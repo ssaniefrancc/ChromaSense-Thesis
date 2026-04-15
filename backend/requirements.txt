@@ -10,3 +10,4 @@ mediapipe
 skin-tone-classifier
 google-generativeai
 Flask-SQLAlchemy
+xhtml2pdf

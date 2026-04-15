@@ -72,3 +72,4 @@ export const submitFeedback = async (sessionId, rating, comments) => {
         return { success: false };
     }
 };
+
