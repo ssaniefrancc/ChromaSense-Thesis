@@ -17,7 +17,7 @@ export function TutorialOverlay({ targetId, text, onClose }) {
         checkRect();
         window.addEventListener('resize', checkRect);
         window.addEventListener('scroll', checkRect, true);
-        
+
         // Polling during the initial animation so it tracks perfectly
         const interval = setInterval(checkRect, 100);
         const timeout = setTimeout(() => clearInterval(interval), 2000);
@@ -44,11 +44,11 @@ export function TutorialOverlay({ targetId, text, onClose }) {
     const borderThick = 4; // Asegura margen para que el brillo no se salga de la pantalla
     const t = Math.max(borderThick, rect.top - padding);
     const l = Math.max(borderThick, rect.left - padding);
-    
+
     // Clamp ancho y alto para que `right` y `bottom` caigan firmemente DENTRO de la pantalla
     const w = Math.min(windowSize.w - l - borderThick, rect.width + padding * 2);
     const h = Math.min(windowSize.h - t - borderThick, rect.height + padding * 2);
-    
+
     const r = l + w;
     const b = t + h;
 
@@ -68,7 +68,7 @@ export function TutorialOverlay({ targetId, text, onClose }) {
             <div style={{ ...maskStyle, top: t, left: r, width: windowSize.w - r, height: h }} />
 
             {/* Glowing border around the hole */}
-            <div 
+            <div
                 className="tutorial-spotlight"
                 style={{
                     position: 'fixed',
@@ -81,7 +81,7 @@ export function TutorialOverlay({ targetId, text, onClose }) {
             />
 
             {/* Tooltip */}
-            <div 
+            <div
                 className="tutorial-tooltip slide-in-left"
                 style={{
                     position: 'fixed',
@@ -92,8 +92,8 @@ export function TutorialOverlay({ targetId, text, onClose }) {
             >
                 <div className="tooltip-arrow"></div>
                 <div className="tooltip-header">
-                    <Camera size={24} className="tooltip-icon"/>
-                    <h3>Foco de Atención</h3>
+                    <Camera size={24} className="tooltip-icon" />
+                    <h3>Importante</h3>
                 </div>
                 <p>{text}</p>
                 <button className="btn-tutorial-ok" onClick={onClose}>
