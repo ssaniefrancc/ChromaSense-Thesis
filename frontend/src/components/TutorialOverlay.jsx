@@ -1,0 +1,102 @@
+import React, { useEffect, useState } from 'react';
+import './TutorialOverlay.css';
+import { Camera } from 'lucide-react';
+
+export function TutorialOverlay({ targetId, text, onClose }) {
+    const [rect, setRect] = useState(null);
+    const [windowSize, setWindowSize] = useState({ w: window.innerWidth, h: window.innerHeight });
+
+    useEffect(() => {
+        const checkRect = () => {
+            const el = document.getElementById(targetId);
+            if (el) {
+                setRect(el.getBoundingClientRect());
+            }
+            setWindowSize({ w: window.innerWidth, h: window.innerHeight });
+        };
+        checkRect();
+        window.addEventListener('resize', checkRect);
+        window.addEventListener('scroll', checkRect, true);
+        
+        // Polling during the initial animation so it tracks perfectly
+        const interval = setInterval(checkRect, 100);
+        const timeout = setTimeout(() => clearInterval(interval), 2000);
+
+        return () => {
+            window.removeEventListener('resize', checkRect);
+            window.removeEventListener('scroll', checkRect, true);
+            clearInterval(interval);
+            clearTimeout(timeout);
+        };
+    }, [targetId]);
+
+    // Prevent body scroll while tutorial is active
+    useEffect(() => {
+        document.body.style.overflow = 'hidden';
+        return () => {
+            document.body.style.overflow = '';
+        };
+    }, []);
+
+    if (!rect) return null;
+
+    const padding = 12;
+    const t = Math.max(0, rect.top - padding);
+    const l = Math.max(0, rect.left - padding);
+    const w = rect.width + padding * 2;
+    const h = rect.height + padding * 2;
+    
+    const r = l + w;
+    const b = t + h;
+
+    const maskStyle = {
+        background: 'rgba(0, 0, 0, 0.75)',
+        backdropFilter: 'blur(3px)',
+        position: 'fixed',
+        zIndex: 9998
+    };
+
+    return (
+        <div className="tutorial-container fade-in">
+            {/* 4 dark panels to create the hole */}
+            <div style={{ ...maskStyle, top: 0, left: 0, width: '100%', height: t }} />
+            <div style={{ ...maskStyle, top: b, left: 0, width: '100%', height: windowSize.h - b }} />
+            <div style={{ ...maskStyle, top: t, left: 0, width: l, height: h }} />
+            <div style={{ ...maskStyle, top: t, left: r, width: windowSize.w - r, height: h }} />
+
+            {/* Glowing border around the hole */}
+            <div 
+                className="tutorial-spotlight"
+                style={{
+                    position: 'fixed',
+                    top: t,
+                    left: l,
+                    width: w,
+                    height: h,
+                    zIndex: 9999
+                }}
+            />
+
+            {/* Tooltip */}
+            <div 
+                className="tutorial-tooltip slide-in-left"
+                style={{
+                    position: 'fixed',
+                    top: Math.max(20, t + (h / 2) - 80),
+                    left: r + 30, // to the right of the hole
+                    zIndex: 10000
+                }}
+            >
+                <div className="tooltip-arrow"></div>
+                <div className="tooltip-header">
+                    <Camera size={24} className="tooltip-icon"/>
+                    <h3>Foco de Atención</h3>
+                </div>
+                <p>{text}</p>
+                <button className="btn-tutorial-ok" onClick={onClose}>
+                    ¡Entendido!
+                </button>
+            </div>
+        </div>
+    );
+}

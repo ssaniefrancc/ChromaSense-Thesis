@@ -63,48 +63,43 @@ class ColorAnalyzer:
         hair_hsv = cv2.cvtColor(np.uint8([[hair_color]]), cv2.COLOR_BGR2HSV)[0][0]
 
         skin_hue = skin_hsv[0]
-        is_warm_skin = (7 < skin_hue < 30)
+        # Pieles frías suelen tener H < 10 (hacia el rosa/neutro) o en los bordes del rojo.
+        # Pieles cálidas (otoño, primavera) tienen más dorado/durazno, es decir H entre 11 y 35.
+        is_warm_skin = (10 < skin_hue < 35)
 
         skin_val = int(skin_hsv[2])
         hair_val = int(hair_hsv[2])
         eye_val = int(eye_hsv[2])
         
+        # Calculamos los contrastes de luminosidad
         contrast_hair = abs(skin_val - hair_val)
         contrast_eyes = abs(skin_val - eye_val)
         avg_contrast = (contrast_hair + contrast_eyes) / 2
-        is_high_contrast = avg_contrast > 65
-        global_luminosity = (skin_val + hair_val + eye_val) / 3
+        
+        # Umbral equilibrado para alto contraste
+        is_high_contrast = avg_contrast > 75
 
-        if is_warm_skin:
-            if is_high_contrast:
-                if global_luminosity > 160:
-                    season = "Primavera Clara"
-                elif avg_contrast > 120:
-                    season = "Primavera Brillante"
-                else:
-                    season = "Primavera Verdadera"
+        # Decision Tree Profesional de 12 Estaciones
+        if is_high_contrast:
+            # Personas con diferencias extremas de luz y sombra en su rostro
+            if is_warm_skin:
+                season = "Primavera Brillante" if avg_contrast > 110 else "Primavera Verdadera"
             else:
-                if global_luminosity < 110:
-                    season = "Otoño Profundo"
-                elif avg_contrast < 40:
-                    season = "Otoño Suave"
-                else:
-                    season = "Otoño Verdadero"
+                season = "Invierno Brillante" if avg_contrast > 110 else "Invierno Verdadero"
         else:
-            if is_high_contrast:
-                if global_luminosity < 110:
-                    season = "Invierno Profundo"
-                elif avg_contrast > 130:
-                    season = "Invierno Brillante"
-                else:
-                    season = "Invierno Verdadero"
+            # Personas con colores más armonizados o similares entre sí
+            if skin_val > 180:
+                # Predominancia de luz absoluta
+                season = "Primavera Clara" if is_warm_skin else "Verano Claro"
+            elif skin_val < 110:
+                # Predominancia de oscuridad/profundidad absoluta
+                season = "Otoño Profundo" if is_warm_skin else "Invierno Profundo"
             else:
-                if global_luminosity > 170:
-                    season = "Verano Claro"
-                elif avg_contrast < 40:
-                    season = "Verano Suave"
+                # Tonos medios o suaves
+                if is_warm_skin:
+                    season = "Otoño Suave" if avg_contrast < 45 else "Otoño Verdadero"
                 else:
-                    season = "Verano Verdadero"
+                    season = "Verano Suave" if avg_contrast < 45 else "Verano Verdadero"
 
         TENDENCIAS = {
             "Primavera Clara": {
@@ -224,7 +219,7 @@ class ColorAnalyzer:
             "style": "Nombre de un estilo cotidiano (ej: Casual Elegante, Urbano, Romántico)",
             "trend": "Una tendencia actual pero fácil de llevar",
             "trend_desc": "Breve explicación coloquial (en 2 líneas como a un amigo) de por qué esta sugerencia hace resaltar su piel y sus ojos naturalmente.",
-            "color_warning": "Breve y cálido consejo (1 línea) sobre cómo esta persona debería usar el Color del Año (Peach Fuzz) según su colorimetría."
+            "color_warning": "Un 'Hack de Estilo' o consejo estrella único (1 o 2 líneas), enseñándole un truco secreto para hacer resaltar el color específico de sus ojos o su cabello utilizando uno de los tonos de su nueva estación."
         }}
         """
         try:
@@ -290,6 +285,7 @@ class ColorAnalyzer:
         landmarks = detection_result.face_landmarks[0]
 
         def get_pt(idx):
+            if idx >= len(landmarks): return (0, 0)
             return int(landmarks[idx].x * w), int(landmarks[idx].y * h)
 
         try:
@@ -303,17 +299,29 @@ class ColorAnalyzer:
                 skin_color_front = self.get_roi_color(image, get_pt(151), 10, h, w)
                 skin_color = ((skin_color1 + skin_color2 + skin_color_front) / 3).astype(int)
 
-            # Ojos: Centro del iris es 468, pero el modelo base de landmarker también los da si se usa la configuración correcta.
-            # En face_landmarker.task de float16 con defaults, iris no siempre está en 468 al 100%, pero sí están los ojos en 159 (arriba) y 145 (abajo).
-            # Por simplicidad, tomamos el centro de la pupila estimado de landmarks estándar si iris falla.
-            eye_color_left = self.get_roi_color(image, get_pt(159), 5, h, w) 
-            eye_color_right = self.get_roi_color(image, get_pt(386), 5, h, w)
-            eyes_color = ((eye_color_left + eye_color_right) / 2).astype(int)
+            # Ojos: Extraer iris si existen, o fallar al centro del ojo
+            try:
+                if len(landmarks) > 473:
+                    eye_color_left = self.get_roi_color(image, get_pt(468), 3, h, w)
+                    eye_color_right = self.get_roi_color(image, get_pt(473), 3, h, w)
+                else:
+                    # Alternativa aproximada al centro de la pestaña superior e inferior
+                    p159 = get_pt(159)
+                    p145 = get_pt(145)
+                    eye_color_left = self.get_roi_color(image, ((p159[0]+p145[0])//2, (p159[1]+p145[1])//2), 3, h, w)
+                    
+                    p386 = get_pt(386)
+                    p374 = get_pt(374)
+                    eye_color_right = self.get_roi_color(image, ((p386[0]+p374[0])//2, (p386[1]+p374[1])//2), 3, h, w)
+                    
+                eyes_color = ((eye_color_left + eye_color_right) / 2).astype(int)
+            except:
+                eyes_color = np.array([40, 30, 20]) # Marrón oscuro de seguridad
 
-            # Cabello: Punto superior de la frente (10) subiendo en Y (fuera del rostro)
+            # Cabello: Punto superior de la frente (10) subiendo muy levemente en Y para no agarrar fondo negro accidentalmente
             forehead_pt = get_pt(10)
-            hair_pt = (forehead_pt[0], max(0, forehead_pt[1] - int(h * 0.15)))
-            hair_color = self.get_roi_color(image, hair_pt, 15, h, w)
+            hair_pt = (forehead_pt[0], max(10, forehead_pt[1] - int(h * 0.04)))
+            hair_color = self.get_roi_color(image, hair_pt, 12, h, w)
 
         except Exception as e:
             return {"error": f"Error al extraer colores precisos: {str(e)}"}

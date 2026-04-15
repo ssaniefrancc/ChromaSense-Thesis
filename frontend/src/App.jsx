@@ -9,6 +9,8 @@ import { WebcamCapture } from './components/WebcamCapture'
 import { InitialSurvey } from './components/InitialSurvey'
 import { FinalSurvey } from './components/FinalSurvey'
 import { PrintTemplate } from './components/PrintTemplate'
+import { PrivacyModal } from './components/PrivacyModal'
+import { TutorialOverlay } from './components/TutorialOverlay'
 import { analyzeImage, createSession, submitFeedback } from './services/api'
 
 import { AnimatedBackground } from './components/AnimatedBackground'
@@ -21,6 +23,8 @@ function App() {
     const [inputMode, setInputMode] = useState('upload')
     const [showInitialSurvey, setShowInitialSurvey] = useState(false)
     const [showFinalSurvey, setShowFinalSurvey] = useState(false)
+    const [showPrivacyModal, setShowPrivacyModal] = useState(false)
+    const [showTutorial, setShowTutorial] = useState(false)
     const [sessionId, setSessionId] = useState(null)
     const [userName, setUserName] = useState('')
 
@@ -73,11 +77,20 @@ function App() {
                         </p>
                         <button 
                             className="btn-start"
-                            onClick={() => setShowInitialSurvey(true)}
+                            onClick={() => setShowPrivacyModal(true)}
                         >
                             Comenzar
                         </button>
                     </div>
+                    {showPrivacyModal && (
+                        <PrivacyModal
+                            onAccept={() => {
+                                setShowPrivacyModal(false);
+                                setShowInitialSurvey(true);
+                            }}
+                            onDecline={() => setShowPrivacyModal(false)}
+                        />
+                    )}
                     {showInitialSurvey && (
                         <InitialSurvey 
                             onComplete={async (name, surveyData) => {
@@ -88,10 +101,12 @@ function App() {
                                 }
                                 setShowInitialSurvey(false);
                                 setHasStarted(true);
+                                setShowTutorial(true);
                             }}
                             onSkip={() => {
                                 setShowInitialSurvey(false);
                                 setHasStarted(true);
+                                setShowTutorial(true);
                             }}
                         />
                     )}
@@ -103,6 +118,14 @@ function App() {
                         onModeChange={handleModeChange} 
                         hasRecommendation={recommendation !== null}
                     />
+
+                    {showTutorial && (
+                        <TutorialOverlay 
+                            targetId="sidebar-toggle-group"
+                            text="Usa estos botones para elegir tu método de captura. Puedes subir una imagen o usar la cámara para que nuestra IA te evalúe."
+                            onClose={() => setShowTutorial(false)}
+                        />
+                    )}
 
                     <main className="content-area">
                         {loading && <AnalysisLoader />}
@@ -125,8 +148,12 @@ function App() {
                             <div className="analysis-layout slide-up">
                                 <div className="results-scrollable">
                                     <Results recommendation={recommendation} />
-                                    <div className="results-actions" style={{textAlign: 'center', marginTop: '2rem'}}>
-                                        <button className="btn-action-glow" onClick={() => setShowFinalSurvey(true)}>
+                                    <div className="results-actions" style={{textAlign: 'center', marginTop: '3rem', padding: '2.5rem', background: 'rgba(139, 92, 246, 0.08)', borderRadius: '24px', border: '1px solid rgba(139, 92, 246, 0.2)', boxShadow: '0 10px 30px rgba(0,0,0,0.2)'}}>
+                                        <h3 style={{fontFamily: 'var(--font-heading)', fontSize: '1.5rem', marginBottom: '0.5rem', color: 'var(--text-primary)'}}>¿Terminaste de revisar tu informe?</h3>
+                                        <p style={{fontSize: '1.05rem', color: 'var(--text-secondary)', marginBottom: '2rem', maxWidth: '600px', margin: '0 auto 2rem auto', lineHeight: '1.6'}}>
+                                            Te recomendamos descargar el <strong style={{color: 'var(--secondary-color)'}}>Reporte PDF</strong> desde el menú izquierdo. Al finalizar, nos ayudarías muchísimo dejando una breve reseña de tu experiencia para seguir mejorando.
+                                        </p>
+                                        <button className="btn-action-glow pulse-glow" onClick={() => setShowFinalSurvey(true)}>
                                             Finalizar y Valorar Experiencia
                                         </button>
                                     </div>
@@ -150,6 +177,7 @@ function App() {
                                     setHasStarted(false); // Volver al inicio
                                     clearImage();
                                     setSessionId(null);
+                                    setShowTutorial(false);
                                 }}
                                 onCancel={() => setShowFinalSurvey(false)}
                             />

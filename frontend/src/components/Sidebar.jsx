@@ -13,7 +13,7 @@ export function Sidebar({ inputMode, onModeChange, hasRecommendation }) {
                     Selecciona el método de captura para analizar tu colorimetría.
                 </p>
 
-                <div className="sidebar-toggle">
+                <div id="sidebar-toggle-group" className="sidebar-toggle">
                     <button
                         className={`sidebar-btn ${inputMode === 'upload' ? 'active' : ''}`}
                         onClick={() => onModeChange('upload')}
@@ -31,13 +31,16 @@ export function Sidebar({ inputMode, onModeChange, hasRecommendation }) {
                 </div>
 
                 {hasRecommendation && (
-                    <div className="sidebar-actions" style={{marginTop: '2rem', borderTop: '1px solid rgba(255, 255, 255, 0.2)', paddingTop: '1.5rem'}}>
+                    <div className="sidebar-actions slide-up" style={{marginTop: '2rem', borderTop: '1px solid rgba(255, 255, 255, 0.2)', paddingTop: '1.5rem'}}>
+                        <p style={{ fontSize: '0.9rem', color: 'var(--secondary-color)', marginBottom: '1rem', textAlign: 'center', fontWeight: '500' }}>
+                            ¡Guarda tus resultados! 👇
+                        </p>
                         <button
-                            className="sidebar-btn print-btn"
+                            className="sidebar-btn print-btn pulse-border-glow"
                             onClick={() => window.print()}
                         >
                             <Printer size={20} style={{minWidth: '20px'}} />
-                            <span style={{fontWeight: '700'}}>Imprimir Reporte PDF</span>
+                            <span style={{fontWeight: '700'}}>Imprimir / Guardar PDF</span>
                         </button>
                     </div>
                 )}
