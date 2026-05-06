@@ -30,24 +30,32 @@
 
 .tutorial-tooltip {
     background: var(--surface-gradient);
-    border: 1px solid var(--primary-color);
+    border: 1px solid var(--glass-border);
+    backdrop-filter: blur(15px);
     border-radius: 20px;
     padding: 1.5rem 2rem;
     color: var(--text-primary);
     width: 320px;
-    box-shadow: 0 15px 40px rgba(0,0,0,0.6), 0 0 20px color-mix(in srgb, var(--primary-color) 30%, transparent);
+    box-shadow: 0 15px 40px rgba(0,0,0,0.6), 0 0 25px color-mix(in srgb, var(--primary-color) 25%, transparent);
 }
 
-.tooltip-arrow {
-    position: absolute;
-    top: 50%;
-    left: -12px;
-    transform: translateY(-50%);
-    width: 0; 
-    height: 0; 
-    border-top: 12px solid transparent;
-    border-bottom: 12px solid transparent; 
-    border-right: 12px solid var(--primary-color); 
+
+
+.tutorial-video-container {
+    width: 100%;
+    border-radius: 12px;
+    overflow: hidden;
+    margin-bottom: 1.5rem;
+    background: #000; /* Placeholder background */
+    box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+    border: 1px solid var(--glass-border);
+}
+
+.tutorial-video {
+    width: 100%;
+    height: auto;
+    display: block; /* Removes bottom spacing */
+    object-fit: cover;
 }
 
 .tooltip-header {
@@ -97,18 +105,5 @@
         top: auto !important; /* Ignore React calculated top */
         bottom: 120px !important; /* Pin just above the bottom nav */
         transform: none !important;
-    }
-
-    .tooltip-arrow {
-        /* Re-enable arrow pointing DOWN to the buttons */
-        display: block !important;
-        top: auto;
-        bottom: -24px;
-        left: 50%;
-        transform: translateX(-50%);
-        border-top: 12px solid var(--primary-color);
-        border-bottom: 12px solid transparent; 
-        border-right: 12px solid transparent; 
-        border-left: 12px solid transparent; 
     }
 }

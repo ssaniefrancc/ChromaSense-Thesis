@@ -53,8 +53,9 @@ export function TutorialOverlay({ targetId, text, onClose }) {
     const b = t + h;
 
     const maskStyle = {
-        background: 'rgba(0, 0, 0, 0.75)',
-        backdropFilter: 'blur(3px)',
+        background: 'rgba(0, 0, 0, 0.4)', /* Más transparente para que pase la luz del fondo */
+        backdropFilter: 'blur(12px)',
+        WebkitBackdropFilter: 'blur(12px)', /* Soporte para Safari/iOS */
         position: 'fixed',
         zIndex: 9998
     };
@@ -90,7 +91,24 @@ export function TutorialOverlay({ targetId, text, onClose }) {
                     zIndex: 10000
                 }}
             >
-                <div className="tooltip-arrow"></div>
+                
+                {/* Video Tutorial */}
+                <div className="tutorial-video-container">
+                    <video 
+                        className="tutorial-video"
+                        autoPlay 
+                        loop 
+                        muted 
+                        playsInline
+                    >
+                        {/* El usuario grabará el video y lo guardará aquí después */}
+                        <source src="./tutorial.webm" type="video/webm" />
+                        {/* Video genérico de prueba temporal (Big Buck Bunny) */}
+                        <source src="https://www.w3schools.com/html/mov_bbb.mp4" type="video/mp4" />
+                        Tu navegador no soporta el formato de video.
+                    </video>
+                </div>
+
                 <div className="tooltip-header">
                     <Camera size={24} className="tooltip-icon" />
                     <h3>Importante</h3>

@@ -90,7 +90,13 @@
     background: rgba(255, 255, 255, 0.03);
     padding: 1rem;
     border-radius: 12px;
-    border: 1px solid rgba(255, 255, 255, 0.02);
+    border: 1px solid var(--glass-border);
+    transition: transform 0.2s ease, background 0.2s ease;
+}
+
+.privacy-list li:hover {
+    transform: translateX(4px);
+    background: rgba(255, 255, 255, 0.05);
 }
 
 .privacy-list-icon {
@@ -127,7 +133,7 @@
 .btn-decline {
     flex: 1;
     max-width: 210px;
-    background: transparent;
+    background: rgba(255, 255, 255, 0.03);
     color: var(--text-secondary);
     border: 1px solid var(--glass-border);
     padding: 0.8rem 1.5rem;
@@ -142,7 +148,7 @@
 }
 
 .btn-decline:hover {
-    background: rgba(255, 255, 255, 0.05);
+    background: rgba(255, 255, 255, 0.08);
     color: var(--text-primary);
 }
 

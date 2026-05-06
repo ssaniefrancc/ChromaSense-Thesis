@@ -186,7 +186,8 @@ body {
   padding: 4rem 2rem;
   transition: all 0.3s ease;
   cursor: pointer;
-  max-width: 800px;
+  max-width: 600px;
+  width: 100%;
   margin: 0 auto;
   position: relative;
   overflow: hidden;
@@ -605,7 +606,8 @@ body {
   border: 2px solid var(--glass-border);
   border-radius: 24px;
   padding: 2rem;
-  max-width: 800px;
+  max-width: 600px;
+  width: 100%;
   margin: 0 auto;
   display: flex;
   flex-direction: column;
@@ -792,77 +794,142 @@ body {
   align-items: center;
 }
 
+.palette-image-wrapper {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.palette-glow {
+  position: absolute;
+  width: 80%;
+  height: 80%;
+  background: radial-gradient(circle, color-mix(in srgb, var(--primary-color) 40%, transparent) 0%, transparent 70%);
+  filter: blur(40px);
+  z-index: 0;
+}
+
 .palette-image-container {
+  position: relative;
+  z-index: 1;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 1rem;
 }
 
 .visual-palette-img {
   width: 100%;
   max-width: 400px;
   border-radius: 16px;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+  box-shadow: 0 15px 35px rgba(0, 0, 0, 0.5);
   border: 1px solid var(--glass-border);
-  transition: transform 0.3s ease;
 }
 
-.visual-palette-img:hover {
-  transform: scale(1.02);
-}
-
-.palette-label {
-  font-size: 0.8rem;
-  color: var(--text-secondary);
+.palette-badge-overlay {
+  position: absolute;
+  bottom: -15px;
+  background: rgba(10, 10, 12, 0.7);
+  backdrop-filter: blur(10px);
+  border: 1px solid var(--glass-border);
+  padding: 0.5rem 1.2rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--text-primary);
   text-transform: uppercase;
-  letter-spacing: 1px;
+  letter-spacing: 1.5px;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
 }
 
 /* Material Details */
 .material-details {
   display: flex;
   flex-direction: column;
-  gap: 1.5rem;
+  gap: 2rem;
 }
 
 .material-group {
   display: flex;
   flex-direction: column;
-  gap: 0.75rem;
+  gap: 1rem;
 }
 
 .material-subtitle {
   font-family: var(--font-heading);
-  font-size: 1rem;
+  font-size: 1.05rem;
   color: var(--text-primary);
   display: flex;
   align-items: center;
   gap: 0.5rem;
   margin: 0;
+  padding-left: 0.5rem;
+  border-left: 3px solid var(--primary-color);
 }
 
 .tag-container {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem;
+  gap: 0.75rem;
 }
 
 .material-tag {
-  background: rgba(255, 255, 255, 0.05);
+  background: rgba(255, 255, 255, 0.03);
   border: 1px solid var(--glass-border);
-  padding: 0.4rem 0.8rem;
-  border-radius: 8px;
+  padding: 0.5rem 0.9rem;
+  border-radius: 10px;
   font-size: 0.85rem;
   color: var(--text-secondary);
-  transition: all 0.2s ease;
+  transition: all 0.3s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  text-decoration: none;
 }
 
-.material-tag:hover {
-  background: color-mix(in srgb, var(--primary-color) 10%, transparent);
+.interactive-tag {
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+}
+
+.interactive-tag::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: linear-gradient(135deg, color-mix(in srgb, var(--primary-color) 10%, transparent) 0%, transparent 100%);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.interactive-tag:hover::before {
+  opacity: 1;
+}
+
+.interactive-tag:hover {
+  background: color-mix(in srgb, var(--primary-color) 5%, transparent);
   color: var(--text-primary);
-  border-color: var(--primary-color);
-  transform: translateY(-2px);
+  border-color: color-mix(in srgb, var(--primary-color) 50%, transparent);
+  box-shadow: 0 4px 15px color-mix(in srgb, var(--primary-color) 15%, transparent);
+}
+
+.tag-icon {
+  color: var(--primary-color);
+  display: flex;
+  align-items: center;
+}
+
+.search-hint-icon {
+  color: var(--text-secondary);
+  opacity: 0.5;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+  margin-left: 0.2rem;
+}
+
+.interactive-tag:hover .search-hint-icon {
+  opacity: 1;
+  color: var(--primary-color);
+  transform: scale(1.1);
 }
 
 @media (max-width: 900px) {

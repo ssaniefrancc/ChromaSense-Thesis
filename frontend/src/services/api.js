@@ -12,7 +12,16 @@ export const analyzeImage = async (file, sessionId = null) => {
         });
 
         if (!response.ok) {
-            throw new Error('Error en el análisis');
+            let errorMessage = 'Error en el análisis';
+            try {
+                const errorData = await response.json();
+                if (errorData.error) {
+                    errorMessage = errorData.error;
+                }
+            } catch (e) {
+                // Ignore json parsing error
+            }
+            throw new Error(errorMessage);
         }
 
         const data = await response.json();

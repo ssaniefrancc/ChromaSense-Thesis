@@ -11,6 +11,7 @@ import { FinalSurvey } from './components/FinalSurvey'
 import { PrintTemplate } from './components/PrintTemplate'
 import { PrivacyModal } from './components/PrivacyModal'
 import { TutorialOverlay } from './components/TutorialOverlay'
+import { ErrorModal } from './components/ErrorModal'
 import { analyzeImage, createSession, submitFeedback } from './services/api'
 import { motion, AnimatePresence } from 'framer-motion'
 import { useEffect } from 'react'
@@ -30,6 +31,7 @@ function App() {
     const [sessionId, setSessionId] = useState(null)
     const [userName, setUserName] = useState('')
     const [showPulse, setShowPulse] = useState(false)
+    const [errorMsg, setErrorMsg] = useState(null)
 
     const clearImage = () => {
         setImage(null)
@@ -66,7 +68,7 @@ function App() {
             }
         } catch (error) {
             console.error('Error:', error)
-            alert('Hubo un error al procesar la imagen. Asegúrate que el backend esté corriendo.')
+            setErrorMsg(error.message || 'Hubo un error al procesar la imagen. Asegúrate que el backend esté corriendo.')
         } finally {
             setLoading(false)
         }
@@ -101,6 +103,16 @@ function App() {
                     />
                 )}
             </AnimatePresence>
+
+            {errorMsg && (
+                <ErrorModal 
+                    message={errorMsg} 
+                    onClose={() => {
+                        setErrorMsg(null);
+                        clearImage();
+                    }} 
+                />
+            )}
 
             {!hasStarted ? (
                 <div className="welcome-screen slide-up">

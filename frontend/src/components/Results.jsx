@@ -1,4 +1,4 @@
-import { Palette, Shirt, Sparkles, Check, TrendingUp, Layout, Scroll, Gem, Star, CalendarDays } from 'lucide-react';
+import { Palette, Shirt, Sparkles, Check, TrendingUp, Layout, Scroll, Gem, Star, CalendarDays, Search, Flower2, Grid, Cloud, Shield, Droplets, Feather } from 'lucide-react';
 import { useState } from 'react';
 import { seasonData, trendColors2025, seasonTrendFit } from '../data/seasons';
 import { motion } from 'framer-motion';
@@ -24,6 +24,53 @@ const BentoCard = ({ children, className = '', delay = 0 }) => (
     </motion.div>
 );
 
+const getSmartIcon = (keyword) => {
+    const text = keyword.toLowerCase();
+    if (text.includes('flor') || text.includes('hoja') || text.includes('follaje')) return <Flower2 size={14} />;
+    if (text.includes('cuadro') || text.includes('tartán') || text.includes('raya') || text.includes('geométrico') || text.includes('blocking') || text.includes('poule')) return <Grid size={14} />;
+    if (text.includes('gamuza') || text.includes('lana') || text.includes('terciopelo') || text.includes('pana')) return <Cloud size={14} />;
+    if (text.includes('brillo') || text.includes('satinado') || text.includes('seda') || text.includes('lúrex') || text.includes('charol') || text.includes('luminoso')) return <Sparkles size={14} />;
+    if (text.includes('cuero') || text.includes('piel') || text.includes('rígida') || text.includes('gruesa') || text.includes('sarga') || text.includes('tweed') || text.includes('brocado')) return <Shield size={14} />;
+    if (text.includes('acuarela') || text.includes('difuminado') || text.includes('tie-dye') || text.includes('mármol')) return <Droplets size={14} />;
+    if (text.includes('lino') || text.includes('algodón') || text.includes('gasa') || text.includes('ligera') || text.includes('fina')) return <Feather size={14} />;
+    return <Search size={14} />; // Default
+};
+
+const containerAnim = {
+    hidden: { opacity: 0 },
+    show: {
+        opacity: 1,
+        transition: { staggerChildren: 0.1 }
+    }
+};
+
+const itemAnim = {
+    hidden: { opacity: 0, y: 15 },
+    show: { opacity: 1, y: 0, transition: { type: "spring", stiffness: 300, damping: 24 } }
+};
+
+const SearchTag = ({ item, queryPrefix }) => {
+    const icon = getSmartIcon(item);
+    const query = encodeURIComponent(`${queryPrefix} ${item}`);
+    
+    return (
+        <motion.a 
+            variants={itemAnim}
+            href={`https://www.google.com/search?tbm=isch&q=${query}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="material-tag interactive-tag"
+            title={`Ver ejemplos de "${item}"`}
+            whileHover={{ scale: 1.05 }}
+            whileTap={{ scale: 0.95 }}
+        >
+            <span className="tag-icon">{icon}</span>
+            {item}
+            <Search size={12} className="search-hint-icon" />
+        </motion.a>
+    );
+};
+
 const MaterialDetails = ({ data }) => {
     return (
         <div className="material-details">
@@ -32,22 +79,34 @@ const MaterialDetails = ({ data }) => {
                     <Scroll size={18} color="var(--primary-color)" />
                     Estampados Recomendados
                 </h3>
-                <div className="tag-container">
+                <motion.div 
+                    className="tag-container"
+                    variants={containerAnim}
+                    initial="hidden"
+                    whileInView="show"
+                    viewport={{ once: true, margin: "-50px" }}
+                >
                     {data.patterns.map((item, index) => (
-                        <span key={index} className="material-tag">{item}</span>
+                        <SearchTag key={index} item={item} queryPrefix="Estampado ropa" />
                     ))}
-                </div>
+                </motion.div>
             </div>
             <div className="material-group">
                 <h3 className="material-subtitle">
                     <Gem size={18} color="var(--secondary-color)" />
                     Texturas y Telas
                 </h3>
-                <div className="tag-container">
+                <motion.div 
+                    className="tag-container"
+                    variants={containerAnim}
+                    initial="hidden"
+                    whileInView="show"
+                    viewport={{ once: true, margin: "-50px" }}
+                >
                     {data.textures.map((item, index) => (
-                        <span key={index} className="material-tag">{item}</span>
+                        <SearchTag key={index} item={item} queryPrefix="Tela ropa" />
                     ))}
-                </div>
+                </motion.div>
             </div>
         </div>
     );
@@ -68,9 +127,18 @@ const VisualGuide = ({ season }) => {
             </div>
 
             <div className="visual-guide-content">
-                <div className="palette-image-container">
-                    <img src={data.palette} alt={`Paleta ${currentSeason}`} className="visual-palette-img" />
-                    <div className="palette-label">Paleta de Referencia</div>
+                <div className="palette-image-wrapper">
+                    <div className="palette-glow"></div>
+                    <div className="palette-image-container">
+                        <motion.img 
+                            animate={{ y: [-3, 3, -3] }} 
+                            transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
+                            src={data.palette} 
+                            alt={`Paleta ${currentSeason}`} 
+                            className="visual-palette-img" 
+                        />
+                        <div className="palette-badge-overlay">Paleta de Referencia</div>
+                    </div>
                 </div>
                 
                 <MaterialDetails data={data} />
