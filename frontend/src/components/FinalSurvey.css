@@ -50,7 +50,7 @@
 }
 
 .survey-form textarea:focus {
-    border-color: #8b5cf6;
+    border-color: var(--primary-color);
     outline: none;
-    box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.3);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary-color) 30%, transparent);
 }

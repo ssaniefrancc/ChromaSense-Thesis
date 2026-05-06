@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import { Loader2 } from 'lucide-react'
+import { motion, AnimatePresence } from 'framer-motion'
 
 const LOADING_MESSAGES = [
     "Mapeando geometría facial...",
@@ -12,30 +12,67 @@ const LOADING_MESSAGES = [
 
 export function AnalysisLoader() {
     const [msgIndex, setMsgIndex] = useState(0);
-    const [fade, setFade] = useState(true);
 
     useEffect(() => {
         const interval = setInterval(() => {
-            setFade(false); // Iniciar transición de salida
-            setTimeout(() => {
-                setMsgIndex((prev) => (prev + 1 < LOADING_MESSAGES.length ? prev + 1 : prev));
-                setFade(true); // Iniciar transición de entrada con el nuevo texto
-            }, 300); // Tiempo para el fade-out
-        }, 2000);
+            setMsgIndex((prev) => (prev + 1 < LOADING_MESSAGES.length ? prev + 1 : prev));
+        }, 2500);
         return () => clearInterval(interval);
     }, []);
 
     return (
-        <div style={{ textAlign: 'center', margin: '4rem 0' }} className="animate-fade-in">
-            <Loader2 className="loading-spinner" size={40} style={{ margin: '0 auto' }} />
-            <p style={{ 
-                marginTop: '1.5rem', 
-                color: 'var(--text-secondary)', 
-                transition: 'opacity 0.3s ease-in-out',
-                opacity: fade ? 1 : 0 
-            }}>
-                {LOADING_MESSAGES[msgIndex]}
-            </p>
+        <div style={{ textAlign: 'center', margin: '4rem 0', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+            
+            {/* AI Orb */}
+            <div style={{ position: 'relative', width: 120, height: 120, marginBottom: '2rem', display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
+                <motion.div
+                    animate={{ 
+                        scale: [1, 1.2, 1],
+                        rotate: [0, 180, 360],
+                        borderRadius: ["50%", "40%", "50%"]
+                    }}
+                    transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }}
+                    style={{
+                        position: 'absolute',
+                        width: '100%', height: '100%',
+                        background: 'linear-gradient(45deg, var(--primary-color), var(--secondary-color))',
+                        filter: 'blur(10px)',
+                        opacity: 0.6
+                    }}
+                />
+                <motion.div
+                    animate={{ 
+                        scale: [1, 0.8, 1],
+                        rotate: [360, 180, 0]
+                    }}
+                    transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
+                    style={{
+                        position: 'absolute',
+                        width: '70%', height: '70%',
+                        background: 'linear-gradient(-45deg, var(--secondary-color), #fff)',
+                        borderRadius: '50%',
+                        boxShadow: '0 0 20px rgba(255,255,255,0.5)'
+                    }}
+                />
+            </div>
+
+            <AnimatePresence mode="wait">
+                <motion.p 
+                    key={msgIndex}
+                    initial={{ opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -10 }}
+                    transition={{ duration: 0.4 }}
+                    style={{ 
+                        color: 'var(--text-secondary)', 
+                        fontSize: '1.1rem',
+                        fontWeight: 500,
+                        letterSpacing: '0.5px'
+                    }}
+                >
+                    {LOADING_MESSAGES[msgIndex]}
+                </motion.p>
+            </AnimatePresence>
         </div>
     )
 }

@@ -29,7 +29,7 @@
 }
 
 .survey-progress {
-    color: #8b5cf6;
+    color: var(--primary-color);
     font-size: 0.85rem;
     margin-bottom: 2rem;
     font-weight: 500;
@@ -63,9 +63,9 @@
 }
 
 .text-step-form input:focus {
-    border-color: #8b5cf6;
+    border-color: var(--primary-color);
     outline: none;
-    box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.3);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary-color) 30%, transparent);
 }
 
 .grid-options {
@@ -89,26 +89,26 @@
 
 .grid-btn:hover {
     background: #3f3f46;
-    border-color: #8b5cf6;
+    border-color: var(--primary-color);
     transform: translateY(-2px);
     color: #fff;
 }
 
 .grid-btn.selected {
-    background: rgba(139, 92, 246, 0.18);
-    border-color: #8b5cf6;
-    color: #c4b5fd;
-    box-shadow: 0 0 0 2px rgba(139, 92, 246, 0.35), 0 4px 14px rgba(139, 92, 246, 0.2);
+    background: color-mix(in srgb, var(--primary-color) 18%, transparent);
+    border-color: var(--primary-color);
+    color: var(--primary-color);
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary-color) 35%, transparent), 0 4px 14px color-mix(in srgb, var(--primary-color) 20%, transparent);
     transform: translateY(-2px);
 }
 
 .grid-btn-check {
     font-weight: 700;
-    color: #a78bfa;
+    color: var(--secondary-color);
 }
 
 .grid-btn.selected:hover {
-    background: rgba(139, 92, 246, 0.28);
+    background: color-mix(in srgb, var(--primary-color) 28%, transparent);
 }
 
 .grid-btn:active {
@@ -142,14 +142,14 @@
 }
 
 .btn-primary {
-    background: #8b5cf6;
+    background: var(--primary-color);
     border: none;
     color: white;
 }
 
 .btn-primary:hover {
-    background: #7c3aed;
-    box-shadow: 0 4px 12px rgba(139, 92, 246, 0.4);
+    background: var(--secondary-color);
+    box-shadow: 0 4px 12px color-mix(in srgb, var(--primary-color) 40%, transparent);
 }
 
 .btn-skip-small {
@@ -189,7 +189,7 @@
 
 .btn-back:hover {
     background: #27272a;
-    border-color: #8b5cf6;
+    border-color: var(--primary-color);
     color: #fff;
 }
 

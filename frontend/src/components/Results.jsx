@@ -1,6 +1,28 @@
 import { Palette, Shirt, Sparkles, Check, TrendingUp, Layout, Scroll, Gem, Star, CalendarDays } from 'lucide-react';
 import { useState } from 'react';
 import { seasonData, trendColors2025, seasonTrendFit } from '../data/seasons';
+import { motion } from 'framer-motion';
+
+// Componente base para tarjetas con efecto Tilt y Bento
+const BentoCard = ({ children, className = '', delay = 0 }) => (
+    <motion.div
+        className={`result-card ${className}`}
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.5, delay }}
+        whileHover={{ 
+            y: -2, 
+            boxShadow: "0 8px 30px color-mix(in srgb, var(--primary-color) 40%, transparent)",
+            borderColor: "var(--primary-color)",
+            zIndex: 10 
+        }}
+        style={{
+            transition: 'border-color 0.3s ease, box-shadow 0.3s ease'
+        }}
+    >
+        {children}
+    </motion.div>
+);
 
 const MaterialDetails = ({ data }) => {
     return (
@@ -36,7 +58,7 @@ const VisualGuide = ({ season }) => {
     const data = seasonData[currentSeason] || seasonData["Invierno Verdadero"];
 
     return (
-        <div className="result-card visual-guide-card">
+        <BentoCard className="visual-guide-card bento-full" delay={0.5}>
             <h2 className="card-title" style={{ justifyContent: 'center' }}>
                 <Layout size={24} color="var(--primary-color)" />
                 Guía Visual de Estilo
@@ -53,7 +75,7 @@ const VisualGuide = ({ season }) => {
                 
                 <MaterialDetails data={data} />
             </div>
-        </div>
+        </BentoCard>
     );
 };
 
@@ -91,7 +113,7 @@ const TrendColors = ({ season }) => {
     }));
 
     return (
-        <div className="result-card trend-card">
+        <BentoCard className="trend-card bento-full" delay={0.2}>
             <h2 className="card-title">
                 <CalendarDays size={24} color="var(--secondary-color)" />
                 Colores Recomendados por Temporada
@@ -133,7 +155,7 @@ const TrendColors = ({ season }) => {
             <p className="trend-legend">
                 <Star size={11} fill="#fbbf24" color="#fbbf24" /> compatibilidad con tu sub-estación
             </p>
-        </div>
+        </BentoCard>
     );
 };
 
@@ -142,7 +164,7 @@ export function Results({ recommendation }) {
 
     return (
         <section className="results-grid">
-            <div className="result-card">
+            <BentoCard className="bento-large" delay={0.0}>
                 <h2 className="card-title">
                     <Sparkles size={24} color="var(--primary-color)" />
                     Tu Estación: {recommendation.season}
@@ -150,29 +172,30 @@ export function Results({ recommendation }) {
                 <p style={{ color: 'var(--text-secondary)' }}>
                     Basado en el perfil matemático de luminosidad, temperatura y contraste de tu piel, ojos y cabello, tu colorimetría se clasifica oficialmente como <strong>{recommendation.season}</strong>.
                 </p>
-            </div>
+            </BentoCard>
 
-            <div className="result-card">
+            <BentoCard className="" delay={0.1}>
                 <h2 className="card-title">
                     <Palette size={24} color="var(--secondary-color)" />
                     Paleta Recomendada
                 </h2>
                 <div className="palette-display">
                     {recommendation.colors.map((color, index) => (
-                        <div
+                        <motion.div
                             key={index}
                             className="color-circle"
                             style={{ backgroundColor: color }}
                             title={color}
+                            whileHover={{ scale: 1.2, zIndex: 20 }}
                         />
                     ))}
                 </div>
-            </div>
+            </BentoCard>
 
             {/* Nueva sección: Tendencias 2025 */}
             <TrendColors season={recommendation.season} />
 
-            <div className="result-card">
+            <BentoCard className="bento-full" delay={0.3}>
                 <h2 className="card-title">
                     <Shirt size={24} color="var(--primary-color)" />
                     Sugerencias de Estilo
@@ -185,11 +208,11 @@ export function Results({ recommendation }) {
                         </li>
                     ))}
                 </ul>
-            </div>
+            </BentoCard>
 
             {recommendation.fashion && (
                 <>
-                    <div className="result-card fashion-card">
+                    <BentoCard className="fashion-card bento-full" delay={0.4}>
                         <h2 className="card-title">
                             <TrendingUp size={24} color="var(--secondary-color)" />
                             Moda Inteligente
@@ -210,7 +233,7 @@ export function Results({ recommendation }) {
                                 <p>{recommendation.fashion.color_warning}</p>
                             </div>
                         </div>
-                    </div>
+                    </BentoCard>
 
                     <VisualGuide season={recommendation.season} />
                 </>

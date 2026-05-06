@@ -12,6 +12,8 @@ import { PrintTemplate } from './components/PrintTemplate'
 import { PrivacyModal } from './components/PrivacyModal'
 import { TutorialOverlay } from './components/TutorialOverlay'
 import { analyzeImage, createSession, submitFeedback } from './services/api'
+import { motion, AnimatePresence } from 'framer-motion'
+import { useEffect } from 'react'
 
 import { AnimatedBackground } from './components/AnimatedBackground'
 
@@ -27,10 +29,14 @@ function App() {
     const [showTutorial, setShowTutorial] = useState(false)
     const [sessionId, setSessionId] = useState(null)
     const [userName, setUserName] = useState('')
+    const [showPulse, setShowPulse] = useState(false)
 
     const clearImage = () => {
         setImage(null)
         setRecommendation(null)
+        // Reset theme
+        document.documentElement.style.setProperty('--primary-color', 'var(--primary-color)')
+        document.documentElement.style.setProperty('--secondary-color', 'var(--secondary-color)')
     }
 
 
@@ -54,6 +60,9 @@ function App() {
                     clothes: data.prediction.clothes,
                     fashion: data.prediction.fashion
                 })
+                // Trigger pulse animation
+                setShowPulse(true);
+                setTimeout(() => setShowPulse(false), 1500);
             }
         } catch (error) {
             console.error('Error:', error)
@@ -63,25 +72,54 @@ function App() {
         }
     }
 
+    // Generative UI: Theme adapts to the result
+    useEffect(() => {
+        if (recommendation && recommendation.colors && recommendation.colors.length >= 2) {
+            document.documentElement.style.setProperty('--primary-color', recommendation.colors[0])
+            document.documentElement.style.setProperty('--secondary-color', recommendation.colors[1])
+        }
+    }, [recommendation])
+
     return (
         <div className="app-container">
             <AnimatedBackground />
+
+            <AnimatePresence>
+                {showPulse && (
+                    <motion.div
+                        initial={{ clipPath: 'circle(0% at 50% 50%)', opacity: 1 }}
+                        animate={{ clipPath: 'circle(150% at 50% 50%)', opacity: 0 }}
+                        exit={{ opacity: 0 }}
+                        transition={{ duration: 1.5, ease: "easeOut" }}
+                        style={{
+                            position: 'fixed',
+                            top: 0, left: 0, right: 0, bottom: 0,
+                            background: 'var(--primary-color)',
+                            zIndex: 9999,
+                            pointerEvents: 'none'
+                        }}
+                    />
+                )}
+            </AnimatePresence>
+
             {!hasStarted ? (
                 <div className="welcome-screen slide-up">
                     <div className="welcome-content">
                         <div className="welcome-logo-container">
                             <Sparkles size={64} className="welcome-logo-icon" />
                         </div>
-                        <h1 className="hero-title">Descubre tu Potencial</h1>
+                        <h1 className="hero-title">Chroma Sense</h1>
                         <p className="hero-subtitle">
                             Sube tu foto o usa la cámara para que nuestra IA analice tus rasgos, recomendándote tu paleta ideal y prendas clave.
                         </p>
-                        <button 
+                        <motion.button
                             className="btn-start"
                             onClick={() => setShowPrivacyModal(true)}
+                            whileHover={{ scale: 1.05 }}
+                            whileTap={{ scale: 0.95 }}
                         >
                             Comenzar
-                        </button>
+                        </motion.button>
                     </div>
                     {showPrivacyModal && (
                         <PrivacyModal
@@ -93,7 +131,7 @@ function App() {
                         />
                     )}
                     {showInitialSurvey && (
-                        <InitialSurvey 
+                        <InitialSurvey
                             onComplete={async (name, surveyData) => {
                                 setUserName(name);
                                 const response = await createSession(name, surveyData);
@@ -114,14 +152,14 @@ function App() {
                 </div>
             ) : (
                 <div className="main-layout fade-in">
-                    <Sidebar 
-                        inputMode={inputMode} 
-                        onModeChange={handleModeChange} 
+                    <Sidebar
+                        inputMode={inputMode}
+                        onModeChange={handleModeChange}
                         hasRecommendation={recommendation !== null}
                     />
 
                     {showTutorial && (
-                        <TutorialOverlay 
+                        <TutorialOverlay
                             targetId="sidebar-toggle-group"
                             text="Usa estos botones para elegir tu método de captura. Puedes subir una imagen o usar la cámara para que nuestra IA te evalúe."
                             onClose={() => setShowTutorial(false)}
@@ -133,15 +171,35 @@ function App() {
 
                         {!loading && !recommendation && (
                             <div className="capture-container scale-in">
-                                {inputMode === 'upload' ? (
-                                    <UploadZone
-                                        onFileSelected={processFile}
-                                        image={image}
-                                        clearImage={clearImage}
-                                    />
-                                ) : (
-                                    <WebcamCapture onPhotoTaken={processFile} />
-                                )}
+                                <AnimatePresence mode="wait">
+                                    {inputMode === 'upload' ? (
+                                        <motion.div
+                                            key="upload"
+                                            initial={{ opacity: 0, x: -20 }}
+                                            animate={{ opacity: 1, x: 0 }}
+                                            exit={{ opacity: 0, x: 20 }}
+                                            transition={{ duration: 0.3, ease: 'easeOut' }}
+                                            style={{ height: '100%', width: '100%', display: 'flex', flexDirection: 'column' }}
+                                        >
+                                            <UploadZone
+                                                onFileSelected={processFile}
+                                                image={image}
+                                                clearImage={clearImage}
+                                            />
+                                        </motion.div>
+                                    ) : (
+                                        <motion.div
+                                            key="webcam"
+                                            initial={{ opacity: 0, x: -20 }}
+                                            animate={{ opacity: 1, x: 0 }}
+                                            exit={{ opacity: 0, x: 20 }}
+                                            transition={{ duration: 0.3, ease: 'easeOut' }}
+                                            style={{ height: '100%', width: '100%', display: 'flex', flexDirection: 'column' }}
+                                        >
+                                            <WebcamCapture onPhotoTaken={processFile} />
+                                        </motion.div>
+                                    )}
+                                </AnimatePresence>
                             </div>
                         )}
 
@@ -149,25 +207,32 @@ function App() {
                             <div className="analysis-layout slide-up">
                                 <div className="results-scrollable">
                                     <Results recommendation={recommendation} />
-                                    <div className="results-actions" style={{textAlign: 'center', marginTop: '3rem', padding: '2.5rem', background: 'rgba(139, 92, 246, 0.08)', borderRadius: '24px', border: '1px solid rgba(139, 92, 246, 0.2)', boxShadow: '0 10px 30px rgba(0,0,0,0.2)'}}>
-                                        <h3 style={{fontFamily: 'var(--font-heading)', fontSize: '1.5rem', marginBottom: '0.5rem', color: 'var(--text-primary)'}}>¿Terminaste de revisar tu informe?</h3>
-                                        <p style={{fontSize: '1.05rem', color: 'var(--text-secondary)', marginBottom: '2rem', maxWidth: '600px', margin: '0 auto', lineHeight: '1.6'}}>
-                                            Te recomendamos descargar el <strong style={{color: 'var(--secondary-color)'}}>Reporte PDF</strong> para guardarlo. Al finalizar, nos ayudarías muchísimo dejando una breve reseña de tu experiencia para seguir mejorando.
+                                    <div className="results-actions" style={{ textAlign: 'center', marginTop: '3rem', padding: '2.5rem', background: 'color-mix(in srgb, var(--primary-color) 8%, transparent)', borderRadius: '24px', border: '1px solid color-mix(in srgb, var(--primary-color) 20%, transparent)', boxShadow: '0 10px 30px rgba(0,0,0,0.2)' }}>
+                                        <h3 style={{ fontFamily: 'var(--font-heading)', fontSize: '1.5rem', marginBottom: '0.5rem', color: 'var(--text-primary)' }}>¿Terminaste de revisar tu informe?</h3>
+                                        <p style={{ fontSize: '1.05rem', color: 'var(--text-secondary)', marginBottom: '2rem', maxWidth: '600px', margin: '0 auto', lineHeight: '1.6' }}>
+                                            Te recomendamos descargar el <strong style={{ color: 'var(--secondary-color)' }}>Reporte PDF</strong> para guardarlo. Al finalizar, nos ayudarías muchísimo dejando una breve reseña de tu experiencia para seguir mejorando.
                                         </p>
-                                        
+
                                         <div style={{ display: 'flex', gap: '1rem', justifyContent: 'center', flexWrap: 'wrap', marginTop: '2rem' }}>
-                                            <button 
-                                                className="btn-action-glow pulse-border-glow" 
-                                                style={{background: 'rgba(255,255,255,0.05)', color: 'var(--text-primary)', border: '1px solid var(--primary-color)', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.5rem'}}
+                                            <motion.button
+                                                className="btn-action-glow pulse-border-glow"
+                                                style={{ background: 'rgba(255,255,255,0.05)', color: 'var(--text-primary)', border: '1px solid var(--primary-color)', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.5rem' }}
                                                 onClick={() => window.print()}
+                                                whileHover={{ scale: 1.05 }}
+                                                whileTap={{ scale: 0.95 }}
                                             >
                                                 <Printer size={20} />
                                                 Descargar PDF
-                                            </button>
-                                            
-                                            <button className="btn-action-glow pulse-glow" onClick={() => setShowFinalSurvey(true)}>
+                                            </motion.button>
+
+                                            <motion.button
+                                                className="btn-action-glow pulse-glow"
+                                                onClick={() => setShowFinalSurvey(true)}
+                                                whileHover={{ scale: 1.05 }}
+                                                whileTap={{ scale: 0.95 }}
+                                            >
                                                 Finalizar y Valorar
-                                            </button>
+                                            </motion.button>
                                         </div>
                                     </div>
                                 </div>
@@ -179,7 +244,7 @@ function App() {
                         )}
 
                         {showFinalSurvey && (
-                            <FinalSurvey 
+                            <FinalSurvey
                                 onSubmit={async (rating, comments) => {
                                     if (sessionId) {
                                         await submitFeedback(sessionId, rating, comments);

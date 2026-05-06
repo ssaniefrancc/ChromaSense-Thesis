@@ -37,7 +37,7 @@
     font-size: 0.95rem; margin: 0; line-height: 1.4; color: #000;
 }
 .print-template .print-text-large {
-    font-size: 1.3rem; font-weight: bold; color: #8b5cf6;
+    font-size: 1.3rem; font-weight: bold; color: var(--primary-color);
 }
 .print-template .print-flex-row { display: flex; gap: 2rem; width: 100%; }
 .print-template .print-flex-col { flex: 1; }
@@ -177,7 +177,7 @@
     .print-text-large {
         font-size: 1.3rem !important;
         font-weight: bold;
-        color: #8b5cf6 !important;
+        color: var(--primary-color) !important;
     }
 
     .print-flex-row {

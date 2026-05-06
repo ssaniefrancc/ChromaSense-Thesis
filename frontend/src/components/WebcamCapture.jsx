@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from 'react'
-import { Camera, RefreshCw } from 'lucide-react'
+import { Camera, RefreshCw, Maximize, Scan } from 'lucide-react'
 import { detectFace } from '../services/api'
+import { motion } from 'framer-motion'
 
 export function WebcamCapture({ onPhotoTaken }) {
     const videoRef = useRef(null)
@@ -134,8 +135,40 @@ export function WebcamCapture({ onPhotoTaken }) {
                         <canvas ref={canvasRef} style={{ display: 'none' }} />
                         
                         {isDetecting && (
-                            <div className="face-scan-overlay">
-                                <div className="scan-line"></div>
+                            <div className="face-scan-overlay" style={{ border: 'none', display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
+                                {/* Advanced AR HUD */}
+                                <motion.div 
+                                    className="ar-hud-frame"
+                                    animate={{ scale: [1, 1.05, 1], opacity: [0.5, 0.8, 0.5] }}
+                                    transition={{ duration: 2, repeat: Infinity }}
+                                    style={{
+                                        position: 'absolute', width: '60%', height: '70%',
+                                        border: '2px solid color-mix(in srgb, var(--primary-color) 30%, transparent)',
+                                        borderRadius: '30%',
+                                        boxShadow: '0 0 30px color-mix(in srgb, var(--primary-color) 20%, transparent) inset'
+                                    }}
+                                >
+                                    {/* Corner brackets */}
+                                    <div style={{ position: 'absolute', top: -10, left: -10, width: 30, height: 30, borderTop: '3px solid var(--primary-color)', borderLeft: '3px solid var(--primary-color)' }} />
+                                    <div style={{ position: 'absolute', top: -10, right: -10, width: 30, height: 30, borderTop: '3px solid var(--primary-color)', borderRight: '3px solid var(--primary-color)' }} />
+                                    <div style={{ position: 'absolute', bottom: -10, left: -10, width: 30, height: 30, borderBottom: '3px solid var(--primary-color)', borderLeft: '3px solid var(--primary-color)' }} />
+                                    <div style={{ position: 'absolute', bottom: -10, right: -10, width: 30, height: 30, borderBottom: '3px solid var(--primary-color)', borderRight: '3px solid var(--primary-color)' }} />
+                                </motion.div>
+                                
+                                <motion.div 
+                                    className="scan-line-advanced"
+                                    animate={{ top: ['0%', '100%', '0%'] }}
+                                    transition={{ duration: 3, repeat: Infinity, ease: "linear" }}
+                                    style={{
+                                        position: 'absolute', width: '100%', height: '4px',
+                                        background: 'linear-gradient(90deg, transparent, var(--primary-color), transparent)',
+                                        boxShadow: '0 0 15px var(--primary-color)'
+                                    }}
+                                />
+
+                                <div style={{ position: 'absolute', bottom: '10%', display: 'flex', gap: '0.5rem', color: 'var(--primary-color)', opacity: 0.8, fontSize: 'clamp(0.65rem, 3vw, 0.8rem)', fontFamily: 'monospace', whiteSpace: 'nowrap', alignItems: 'center' }}>
+                                    <Scan size={14} /> ANALIZANDO GEOMETRÍA
+                                </div>
                             </div>
                         )}
                     </div>
