@@ -501,6 +501,12 @@ body {
   line-height: 1.6;
 }
 
+.sidebar-content {
+  display: flex;
+  flex-direction: column;
+  flex-grow: 1;
+}
+
 .sidebar-toggle {
   display: flex;
   flex-direction: column;
@@ -556,6 +562,93 @@ body {
   box-shadow: 0 8px 25px color-mix(in srgb, var(--primary-color) 60%, transparent);
   background: var(--primary-gradient);
   color: white;
+}
+
+/* Sidebar Tutorial Hover */
+.sidebar-tutorial-hover-container {
+  margin-top: auto;
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding-top: 2rem;
+}
+
+.mobile-tutorial-icon {
+  display: none;
+}
+
+.tutorial-hover-icon {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--text-secondary);
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  padding: 0.75rem 1.25rem;
+  border-radius: 999px;
+  background: var(--surface-color);
+  border: 1px solid var(--glass-border);
+}
+
+.tutorial-hover-icon:hover {
+  color: var(--primary-color);
+  border-color: var(--primary-color);
+  background: color-mix(in srgb, var(--primary-color) 10%, transparent);
+  box-shadow: 0 0 15px color-mix(in srgb, var(--primary-color) 20%, transparent);
+}
+
+.tutorial-hover-video-popup {
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  transform: translateX(-50%) translateY(10px) scale(0.95);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  background: var(--glass-bg);
+  backdrop-filter: blur(12px);
+  border: 1px solid var(--primary-color);
+  border-radius: 16px;
+  padding: 0.5rem;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5), 0 0 20px color-mix(in srgb, var(--primary-color) 30%, transparent);
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  width: 240px;
+  z-index: 100;
+  margin-bottom: 1rem;
+}
+
+.tutorial-hover-video-popup::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  border-width: 8px;
+  border-style: solid;
+  border-color: var(--primary-color) transparent transparent transparent;
+}
+
+.sidebar-tutorial-hover-container:hover .tutorial-hover-video-popup {
+  opacity: 1;
+  visibility: visible;
+  transform: translateX(-50%) translateY(0) scale(1);
+}
+
+.hover-video-element {
+  width: 100%;
+  border-radius: 12px;
+  object-fit: cover;
+  display: block;
+}
+
+.tutorial-hover-text {
+  text-align: center;
+  font-size: 0.9rem;
+  color: var(--text-primary);
+  margin-top: 0.5rem;
+  font-weight: 500;
 }
 
 .btn-action-glow {
@@ -1150,10 +1243,32 @@ body {
     z-index: 100;
     display: flex;
     align-items: center;
-    justify-content: flex-start;
+    justify-content: space-between;
     padding: 0 1.5rem;
     border-bottom: 1px solid var(--glass-border);
     margin: 0;
+  }
+
+  .mobile-tutorial-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--text-secondary);
+    padding: 0.4rem;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .mobile-tutorial-icon:active {
+    background: var(--primary-color);
+    color: white;
+  }
+
+  .sidebar-tutorial-hover-container {
+    display: none !important;
   }
 
   .sidebar-content {

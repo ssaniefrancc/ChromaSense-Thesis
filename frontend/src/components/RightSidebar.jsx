@@ -5,7 +5,7 @@ export function RightSidebar({ inputMode, setInputMode }) {
         <aside className="right-sidebar slide-in-right">
             <div className="sidebar-logo">
                 <Sparkles size={28} style={{ display: 'inline', marginRight: '12px', color: 'var(--primary-color)' }} />
-                <span>ChromaSense</span>
+                <span>Chroma Sense</span>
             </div>
 
             <div className="sidebar-content">

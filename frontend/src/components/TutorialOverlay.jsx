@@ -91,20 +91,18 @@ export function TutorialOverlay({ targetId, text, onClose }) {
                     zIndex: 10000
                 }}
             >
-                
+
                 {/* Video Tutorial */}
                 <div className="tutorial-video-container">
-                    <video 
+                    <video
                         className="tutorial-video"
-                        autoPlay 
-                        loop 
-                        muted 
+                        autoPlay
+                        loop
+                        muted
                         playsInline
                     >
-                        {/* El usuario grabará el video y lo guardará aquí después */}
-                        <source src="./tutorial.webm" type="video/webm" />
-                        {/* Video genérico de prueba temporal (Big Buck Bunny) */}
-                        <source src="https://www.w3schools.com/html/mov_bbb.mp4" type="video/mp4" />
+                        {/* video del tutorial */}
+                        <source src="/videos/tutorial.mp4" type="video/mp4" />
                         Tu navegador no soporta el formato de video.
                     </video>
                 </div>

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Sparkles, Printer } from 'lucide-react'
+import { Sparkles, Printer, X } from 'lucide-react'
 import './index.css'
 import { Sidebar } from './components/Sidebar'
 import { UploadZone } from './components/UploadZone'
@@ -23,7 +23,7 @@ function App() {
     const [image, setImage] = useState(null)
     const [recommendation, setRecommendation] = useState(null)
     const [loading, setLoading] = useState(false)
-    const [inputMode, setInputMode] = useState('upload')
+    const [inputMode, setInputMode] = useState('camera')
     const [showInitialSurvey, setShowInitialSurvey] = useState(false)
     const [showFinalSurvey, setShowFinalSurvey] = useState(false)
     const [showPrivacyModal, setShowPrivacyModal] = useState(false)
@@ -32,6 +32,8 @@ function App() {
     const [userName, setUserName] = useState('')
     const [showPulse, setShowPulse] = useState(false)
     const [errorMsg, setErrorMsg] = useState(null)
+    const [tutorialFinished, setTutorialFinished] = useState(false)
+    const [isVideoExpanded, setIsVideoExpanded] = useState(false)
 
     const clearImage = () => {
         setImage(null)
@@ -168,13 +170,18 @@ function App() {
                         inputMode={inputMode}
                         onModeChange={handleModeChange}
                         hasRecommendation={recommendation !== null}
+                        tutorialFinished={tutorialFinished}
+                        onShowVideo={() => setIsVideoExpanded(true)}
                     />
 
                     {showTutorial && (
                         <TutorialOverlay
                             targetId="sidebar-toggle-group"
                             text="Usa estos botones para elegir tu método de captura. Puedes subir una imagen o usar la cámara para que nuestra IA te evalúe."
-                            onClose={() => setShowTutorial(false)}
+                            onClose={() => {
+                                setShowTutorial(false);
+                                setTutorialFinished(true);
+                            }}
                         />
                     )}
 
@@ -268,6 +275,7 @@ function App() {
                                     clearImage();
                                     setSessionId(null);
                                     setShowTutorial(false);
+                                    setTutorialFinished(false);
                                 }}
                                 onCancel={() => setShowFinalSurvey(false)}
                             />
@@ -276,6 +284,81 @@ function App() {
                     <PrintTemplate userName={userName} image={image} recommendation={recommendation} />
                 </div>
             )}
+
+            <AnimatePresence>
+                {isVideoExpanded && (
+                    <motion.div
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        exit={{ opacity: 0 }}
+                        style={{
+                            position: 'fixed',
+                            top: 0, left: 0, right: 0, bottom: 0,
+                            background: 'rgba(0,0,0,0.85)',
+                            backdropFilter: 'blur(10px)',
+                            zIndex: 10000,
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            padding: '1.5rem'
+                        }}
+                        onClick={() => setIsVideoExpanded(false)}
+                    >
+                        <motion.div
+                            initial={{ scale: 0.8, opacity: 0 }}
+                            animate={{ scale: 1, opacity: 1 }}
+                            exit={{ scale: 0.8, opacity: 0 }}
+                            transition={{ type: 'spring', bounce: 0.2, duration: 0.4 }}
+                            style={{
+                                position: 'relative',
+                                width: '100%',
+                                maxWidth: '900px',
+                                aspectRatio: '16/9',
+                                background: '#000',
+                                borderRadius: '24px',
+                                overflow: 'hidden',
+                                boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.5), 0 0 40px color-mix(in srgb, var(--primary-color) 40%, transparent)'
+                            }}
+                            onClick={e => e.stopPropagation()}
+                        >
+                            <button
+                                onClick={() => setIsVideoExpanded(false)}
+                                style={{
+                                    position: 'absolute',
+                                    top: '1.5rem', right: '1.5rem',
+                                    background: 'rgba(255,255,255,0.1)',
+                                    border: '1px solid rgba(255,255,255,0.2)',
+                                    color: 'white',
+                                    width: '44px', height: '44px',
+                                    borderRadius: '50%',
+                                    display: 'flex', alignItems: 'center', justifyContent: 'center',
+                                    cursor: 'pointer', zIndex: 10,
+                                    backdropFilter: 'blur(5px)',
+                                    transition: 'all 0.2s'
+                                }}
+                                onMouseEnter={(e) => {
+                                    e.currentTarget.style.background = 'var(--primary-color)';
+                                    e.currentTarget.style.transform = 'scale(1.1)';
+                                }}
+                                onMouseLeave={(e) => {
+                                    e.currentTarget.style.background = 'rgba(255,255,255,0.1)';
+                                    e.currentTarget.style.transform = 'scale(1)';
+                                }}
+                            >
+                                <X size={24} />
+                            </button>
+                            <video
+                                autoPlay
+                                controls
+                                playsInline
+                                style={{ width: '100%', height: '100%', objectFit: 'contain' }}
+                            >
+                                <source src="/videos/tutorial.mp4" type="video/mp4" />
+                            </video>
+                        </motion.div>
+                    </motion.div>
+                )}
+            </AnimatePresence>
         </div>
     )
 }
