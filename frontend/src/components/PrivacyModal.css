@@ -17,11 +17,28 @@
     background: var(--surface-gradient);
     border: 1px solid var(--glass-border);
     border-radius: 24px;
-    padding: 3rem;
+    padding: 2.5rem;
     max-width: 600px;
     width: 100%;
+    max-height: 90dvh;
+    overflow-y: auto;
     box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.7);
     position: relative;
+}
+
+/* Custom Scrollbar for Modal */
+.privacy-modal::-webkit-scrollbar {
+    width: 6px;
+}
+.privacy-modal::-webkit-scrollbar-track {
+    background: transparent;
+}
+.privacy-modal::-webkit-scrollbar-thumb {
+    background: var(--glass-border);
+    border-radius: 10px;
+}
+.privacy-modal::-webkit-scrollbar-thumb:hover {
+    background: var(--text-secondary);
 }
 
 .btn-close-privacy {
@@ -47,7 +64,7 @@
     flex-direction: column;
     align-items: center;
     text-align: center;
-    margin-bottom: 2.5rem;
+    margin-bottom: 2rem;
 }
 
 .privacy-icon {
@@ -64,7 +81,7 @@
 }
 
 .privacy-content {
-    margin-bottom: 2.5rem;
+    margin-bottom: 2rem;
 }
 
 .privacy-intro {
@@ -80,7 +97,7 @@
     margin: 0 0 1.5rem 0;
     display: flex;
     flex-direction: column;
-    gap: 1.25rem;
+    gap: 1rem;
 }
 
 .privacy-list li {
