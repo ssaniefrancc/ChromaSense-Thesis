@@ -136,7 +136,7 @@ def hex_to_rgb(hex_color):
 def get_engine():
     return create_engine(DATABASE_URL)
 
-@st.cache_data(ttl=300)
+@st.cache_data(ttl=10) # Reducido a 10 segundos para que sea casi en tiempo real
 def load_data():
     try:
         engine = get_engine()
@@ -207,11 +207,24 @@ with st.sidebar:
     
     if st.button("🔄 Refrescar Dataset"):
         st.cache_data.clear()
+        st.cache_resource.clear()
         st.rerun()
+
+    auto_refresh = st.checkbox("Auto-refrescar (30s)", value=True)
 
 # --- Header ---
 st.markdown('<h1 class="main-header">✨ ChromaSense Analytics</h1>', unsafe_allow_html=True)
 st.markdown('<p class="sub-header">Plataforma avanzada de investigación en colorimetría e inteligencia artificial.</p>', unsafe_allow_html=True)
+
+# Lógica de Auto-refresco manual (si no quieres instalar librerías extra)
+if auto_refresh:
+    try:
+        from streamlit_autorefresh import st_autorefresh
+        # Refresca la app cada 30 segundos automáticamente
+        st_autorefresh(interval=30000, key="data_refresh_timer")
+    except ImportError:
+        st.sidebar.warning("⚠️ La función de auto-refresco requiere una librería adicional. Ejecuta: `pip install streamlit-autorefresh` en tu terminal.")
+        auto_refresh = False
 
 if df.empty:
     st.warning("📭 No hay datos que coincidan con los filtros seleccionados.")

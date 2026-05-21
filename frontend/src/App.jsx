@@ -34,10 +34,12 @@ function App() {
     const [errorMsg, setErrorMsg] = useState(null)
     const [tutorialFinished, setTutorialFinished] = useState(false)
     const [isVideoExpanded, setIsVideoExpanded] = useState(false)
+    const [selectedDrapeColor, setSelectedDrapeColor] = useState(null)
 
     const clearImage = () => {
         setImage(null)
         setRecommendation(null)
+        setSelectedDrapeColor(null)
         // Reset theme
         document.documentElement.style.setProperty('--primary-color', 'var(--primary-color)')
         document.documentElement.style.setProperty('--secondary-color', 'var(--secondary-color)')
@@ -81,6 +83,7 @@ function App() {
         if (recommendation && recommendation.colors && recommendation.colors.length >= 2) {
             document.documentElement.style.setProperty('--primary-color', recommendation.colors[0])
             document.documentElement.style.setProperty('--secondary-color', recommendation.colors[1])
+            setSelectedDrapeColor(recommendation.colors[0])
         }
     }, [recommendation])
 
@@ -225,7 +228,11 @@ function App() {
                         {!loading && recommendation && (
                             <div className="analysis-layout slide-up">
                                 <div className="results-scrollable">
-                                    <Results recommendation={recommendation} />
+                                    <Results 
+                                        recommendation={recommendation} 
+                                        selectedDrapeColor={selectedDrapeColor}
+                                        setSelectedDrapeColor={setSelectedDrapeColor}
+                                    />
                                     <div className="results-actions" style={{ textAlign: 'center', marginTop: '3rem', padding: '2.5rem', background: 'color-mix(in srgb, var(--primary-color) 8%, transparent)', borderRadius: '24px', border: '1px solid color-mix(in srgb, var(--primary-color) 20%, transparent)', boxShadow: '0 10px 30px rgba(0,0,0,0.2)' }}>
                                         <h3 style={{ fontFamily: 'var(--font-heading)', fontSize: '1.5rem', marginBottom: '0.5rem', color: 'var(--text-primary)' }}>¿Terminaste de revisar tu informe?</h3>
                                         <p style={{ fontSize: '1.05rem', color: 'var(--text-secondary)', marginBottom: '2rem', maxWidth: '600px', margin: '0 auto', lineHeight: '1.6' }}>
@@ -255,9 +262,91 @@ function App() {
                                         </div>
                                     </div>
                                 </div>
-                                <div className="image-fixed-sidebar fade-in">
+                                <div 
+                                    className="image-fixed-sidebar fade-in"
+                                    style={{
+                                        '--drape-color': selectedDrapeColor
+                                    }}
+                                >
                                     <h3 className="sidebar-title">Fotografía Analizada</h3>
-                                    <img src={image} alt="Usuario" className="fixed-preview-img" />
+                                    <div className="drape-container">
+                                        <img src={image} alt="Usuario" className="fixed-preview-img" />
+                                        {selectedDrapeColor && (
+                                            <div className="drape-overlay">
+                                                <svg 
+                                                    version="1.1" 
+                                                    xmlns="http://www.w3.org/2000/svg"
+                                                    x="0px" 
+                                                    y="0px" 
+                                                    width="100%" 
+                                                    height="100%" 
+                                                    viewBox="0 0 1600 900" 
+                                                    preserveAspectRatio="xMidYMax slice"
+                                                    className="drape-svg"
+                                                >
+                                                    <defs>
+                                                        <linearGradient id="drape-wave-bg" x1="0" y1="0" x2="0" y2="1">
+                                                            <stop offset="0%" className="drape-stop-1" />
+                                                            <stop offset="50%" className="drape-stop-2" />
+                                                            <stop offset="100%" className="drape-stop-3" />
+                                                        </linearGradient>
+                                                        <path 
+                                                            id="wave" 
+                                                            fill="url(#drape-wave-bg)" 
+                                                            d="M-363.852,502.589c0,0,236.988-41.997,505.475,0 s371.981,38.998,575.971,0s293.985-39.278,505.474,5.859s493.475,48.368,716.963-4.995v560.106H-363.852V502.589z" 
+                                                        />
+                                                    </defs>
+                                                    <g>
+                                                        <use href='#wave' opacity=".3">
+                                                            <animateTransform
+                                                                attributeName="transform"
+                                                                attributeType="XML"
+                                                                type="translate"
+                                                                dur="10s"
+                                                                calcMode="spline"
+                                                                values="270 230; -334 180; 270 230"
+                                                                keyTimes="0; .5; 1"
+                                                                keySplines="0.42, 0, 0.58, 1.0;0.42, 0, 0.58, 1.0"
+                                                                repeatCount="indefinite" 
+                                                            />
+                                                        </use>
+                                                        <use href='#wave' opacity=".6">
+                                                            <animateTransform
+                                                                attributeName="transform"
+                                                                attributeType="XML"
+                                                                type="translate"
+                                                                dur="8s"
+                                                                calcMode="spline"
+                                                                values="-270 230;243 220;-270 230"
+                                                                keyTimes="0; .6; 1"
+                                                                keySplines="0.42, 0, 0.58, 1.0;0.42, 0, 0.58, 1.0"
+                                                                repeatCount="indefinite" 
+                                                            />
+                                                        </use>
+                                                        <use href='#wave' opacity=".9">
+                                                            <animateTransform
+                                                                attributeName="transform"
+                                                                attributeType="XML"
+                                                                type="translate"
+                                                                dur="6s"
+                                                                calcMode="spline"
+                                                                values="0 230;-140 200;0 230"
+                                                                keyTimes="0; .4; 1"
+                                                                keySplines="0.42, 0, 0.58, 1.0;0.42, 0, 0.58, 1.0"
+                                                                repeatCount="indefinite" 
+                                                            />
+                                                        </use>
+                                                    </g>
+                                                </svg>
+                                                <div 
+                                                    className="drape-badge"
+                                                    style={{ border: `1px solid ${selectedDrapeColor}`, zIndex: 10 }}
+                                                >
+                                                    Drapeado: {selectedDrapeColor.toUpperCase()}
+                                                </div>
+                                            </div>
+                                        )}
+                                    </div>
                                 </div>
                             </div>
                         )}
@@ -357,6 +446,23 @@ function App() {
                             </video>
                         </motion.div>
                     </motion.div>
+                )}
+            </AnimatePresence>
+
+            <AnimatePresence>
+                {recommendation && (
+                    <motion.button
+                        initial={{ scale: 0, opacity: 0, y: 50 }}
+                        animate={{ scale: 1, opacity: 1, y: 0 }}
+                        exit={{ scale: 0, opacity: 0, y: 50 }}
+                        onClick={() => window.print()}
+                        className="btn-floating-print"
+                        title="Descargar PDF de Reporte"
+                        whileHover={{ scale: 1.1 }}
+                        whileTap={{ scale: 0.9 }}
+                    >
+                        <Printer size={22} />
+                    </motion.button>
                 )}
             </AnimatePresence>
         </div>

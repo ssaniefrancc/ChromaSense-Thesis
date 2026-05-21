@@ -288,6 +288,12 @@ class ColorAnalyzer:
             if idx >= len(landmarks): return (0, 0)
             return int(landmarks[idx].x * w), int(landmarks[idx].y * h)
 
+        # Calculamos una escala de referencia basada en el tamaño real del rostro detectado
+        # Usamos la distancia entre el mentón (152) y la frente (10)
+        p10 = get_pt(10)
+        p152 = get_pt(152)
+        face_height = max(1, abs(p152[1] - p10[1]))
+
         try:
             # Piel
             if skin_color_stone is not None:
@@ -299,29 +305,60 @@ class ColorAnalyzer:
                 skin_color_front = self.get_roi_color(image, get_pt(151), 10, h, w)
                 skin_color = ((skin_color1 + skin_color2 + skin_color_front) / 3).astype(int)
 
-            # Ojos: Extraer iris si existen, o fallar al centro del ojo
+            # Ojos: Extraer iris evitando la pupila central
             try:
-                if len(landmarks) > 473:
-                    eye_color_left = self.get_roi_color(image, get_pt(468), 3, h, w)
-                    eye_color_right = self.get_roi_color(image, get_pt(473), 3, h, w)
+                eye_samples = []
+                # MediaPipe provee puntos detallados del iris (468-472 izq, 473-477 der)
+                if len(landmarks) > 477:
+                    # Muestreamos puntos desplazados del centro (468/473) hacia los bordes
+                    # para capturar el color del iris y no de la pupila
+                    for c_idx, e_idx in [(468, 469), (468, 471), (473, 474), (473, 476)]:
+                        p_c = get_pt(c_idx)
+                        p_e = get_pt(e_idx)
+                        # Punto intermedio entre centro (pupila) y borde del iris
+                        sample_pt = ((p_c[0] + p_e[0]) // 2, (p_c[1] + p_e[1]) // 2)
+                        color = self.get_roi_color(image, sample_pt, 2, h, w)
+                        
+                        # Filtro: Ignorar muestras demasiado oscuras (pupila/sombras) o brillantes (reflejos)
+                        if 30 < np.mean(color) < 225:
+                            eye_samples.append(color)
+                
+                if eye_samples:
+                    eyes_color = np.median(eye_samples, axis=0).astype(int)
                 else:
-                    # Alternativa aproximada al centro de la pestaña superior e inferior
+                    # Fallback si no hay detección precisa: promediar zona central del ojo
                     p159 = get_pt(159)
                     p145 = get_pt(145)
-                    eye_color_left = self.get_roi_color(image, ((p159[0]+p145[0])//2, (p159[1]+p145[1])//2), 3, h, w)
-                    
                     p386 = get_pt(386)
                     p374 = get_pt(374)
-                    eye_color_right = self.get_roi_color(image, ((p386[0]+p374[0])//2, (p386[1]+p374[1])//2), 3, h, w)
-                    
-                eyes_color = ((eye_color_left + eye_color_right) / 2).astype(int)
+                    c_l = ((p159[0]+p145[0])//2, (p159[1]+p145[1])//2)
+                    c_r = ((p386[0]+p374[0])//2, (p386[1]+p374[1])//2)
+                    eyes_color = ((self.get_roi_color(image, c_l, 4, h, w) + self.get_roi_color(image, c_r, 4, h, w)) / 2).astype(int)
             except:
                 eyes_color = np.array([40, 30, 20]) # Marrón oscuro de seguridad
 
-            # Cabello: Punto superior de la frente (10) subiendo muy levemente en Y para no agarrar fondo negro accidentalmente
-            forehead_pt = get_pt(10)
-            hair_pt = (forehead_pt[0], max(10, forehead_pt[1] - int(h * 0.04)))
-            hair_color = self.get_roi_color(image, hair_pt, 12, h, w)
+            # Cabello: Muestrear múltiples puntos por encima de la frente para evitar sombras o piel
+            # Landmark 10 es el centro, 109 izquierda, 338 derecha (frente superior)
+            hair_candidates = [10, 109, 338]
+            hair_samples = []
+            
+            for idx in hair_candidates:
+                base_pt = get_pt(idx)
+                # Subimos un 15% del tamaño del rostro para entrar en el cabello
+                sample_pt = (base_pt[0], max(0, base_pt[1] - int(face_height * 0.15)))
+                color = self.get_roi_color(image, sample_pt, 10, h, w)
+                
+                # Ignorar si es demasiado oscuro (posible fondo) o demasiado claro (brillo extremo)
+                if 15 < np.mean(color) < 245:
+                    hair_samples.append(color)
+            
+            if hair_samples:
+                # Usamos la mediana para evitar valores atípicos (como una mecha de otro color o fondo)
+                hair_color = np.median(hair_samples, axis=0).astype(int)
+            else:
+                # Fallback al punto central original si los filtros fallan
+                hair_pt = (p10[0], max(0, p10[1] - int(face_height * 0.10)))
+                hair_color = self.get_roi_color(image, hair_pt, 12, h, w)
 
         except Exception as e:
             return {"error": f"Error al extraer colores precisos: {str(e)}"}

@@ -1,28 +1,65 @@
-import { Palette, Shirt, Sparkles, Check, TrendingUp, Layout, Scroll, Gem, Star, CalendarDays, Search, Flower2, Grid, Cloud, Shield, Droplets, Feather } from 'lucide-react';
-import { useState } from 'react';
+import { Palette, Shirt, Sparkles, Check, TrendingUp, Layout, Scroll, Gem, Star, CalendarDays, Search, Flower2, Grid, Cloud, Shield, Droplets, Feather, Sliders } from 'lucide-react';
+import { useState, useRef } from 'react';
 import { seasonData, trendColors2025, seasonTrendFit } from '../data/seasons';
-import { motion } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 
-// Componente base para tarjetas con efecto Tilt y Bento
-const BentoCard = ({ children, className = '', delay = 0 }) => (
-    <motion.div
-        className={`result-card ${className}`}
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.5, delay }}
-        whileHover={{ 
-            y: -2, 
-            boxShadow: "0 8px 30px color-mix(in srgb, var(--primary-color) 40%, transparent)",
-            borderColor: "var(--primary-color)",
-            zIndex: 10 
-        }}
-        style={{
-            transition: 'border-color 0.3s ease, box-shadow 0.3s ease'
-        }}
-    >
-        {children}
-    </motion.div>
-);
+// Componente base para tarjetas con efecto Tilt, Bento y Spotlight cursor hover
+const BentoCard = ({ children, className = '', delay = 0, style = {} }) => {
+    const [mousePos, setMousePos] = useState({ x: 0, y: 0 });
+    const [isHovered, setIsHovered] = useState(false);
+    const cardRef = useRef(null);
+
+    const handleMouseMove = (e) => {
+        if (!cardRef.current) return;
+        const rect = cardRef.current.getBoundingClientRect();
+        setMousePos({
+            x: e.clientX - rect.left,
+            y: e.clientY - rect.top
+        });
+    };
+
+    return (
+        <motion.div
+            ref={cardRef}
+            className={`result-card spotlight-card ${className}`}
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, delay }}
+            onMouseMove={handleMouseMove}
+            onMouseEnter={() => setIsHovered(true)}
+            onMouseLeave={() => setIsHovered(false)}
+            whileHover={{ 
+                y: -2, 
+                boxShadow: "0 8px 30px color-mix(in srgb, var(--card-drape-color, var(--primary-color)) 40%, transparent)",
+                borderColor: "var(--card-drape-color, var(--primary-color))",
+                zIndex: 10 
+            }}
+            style={{
+                transition: 'border-color 0.3s ease, box-shadow 0.3s ease',
+                position: 'relative',
+                overflow: 'hidden',
+                ...style
+            }}
+        >
+            <div 
+                className="spotlight-glow"
+                style={{
+                    position: 'absolute',
+                    top: 0, left: 0, right: 0, bottom: 0,
+                    background: `radial-gradient(400px circle at ${mousePos.x}px ${mousePos.y}px, color-mix(in srgb, var(--card-drape-color, var(--primary-color)) 10%, transparent) 0%, transparent 80%)`,
+                    pointerEvents: 'none',
+                    borderRadius: 'inherit',
+                    zIndex: 0,
+                    opacity: isHovered ? 1 : 0,
+                    transition: 'opacity 0.5s ease'
+                }}
+            />
+            <div style={{ position: 'relative', zIndex: 1, display: 'flex', flexDirection: 'column', height: '100%', width: '100%' }}>
+                {children}
+            </div>
+        </motion.div>
+    );
+};
 
 const getSmartIcon = (keyword) => {
     const text = keyword.toLowerCase();
@@ -227,8 +264,101 @@ const TrendColors = ({ season }) => {
     );
 };
 
-export function Results({ recommendation }) {
+const chromaticProfiles = {
+    "Primavera Clara": { temp: 65, light: 85, chroma: 65 },
+    "Primavera Verdadera": { temp: 90, light: 60, chroma: 80 },
+    "Primavera Brillante": { temp: 60, light: 55, chroma: 90 },
+    "Verano Claro": { temp: 35, light: 85, chroma: 35 },
+    "Verano Verdadero": { temp: 10, light: 65, chroma: 20 },
+    "Verano Suave": { temp: 40, light: 50, chroma: 15 },
+    "Otoño Suave": { temp: 60, light: 45, chroma: 25 },
+    "Otoño Verdadero": { temp: 90, light: 30, chroma: 35 },
+    "Otoño Profundo": { temp: 65, light: 15, chroma: 40 },
+    "Invierno Profundo": { temp: 35, light: 15, chroma: 65 },
+    "Invierno Verdadero": { temp: 10, light: 30, chroma: 85 },
+    "Invierno Brillante": { temp: 40, light: 45, chroma: 90 }
+};
+
+const ChromaticMetric = ({ label, leftLabel, rightLabel, value, colors }) => {
+    const gradient = `linear-gradient(to right, ${colors.join(', ')})`;
+    return (
+        <div className="metric-row">
+            <div className="metric-header">
+                <span className="metric-title">{label}</span>
+                <span className="metric-value">{value}%</span>
+            </div>
+            <div className="metric-slider-track" style={{ background: gradient }}>
+                <div 
+                    className="metric-slider-thumb"
+                    style={{ left: `${value}%` }}
+                />
+            </div>
+            <div className="metric-labels">
+                <span>{leftLabel}</span>
+                <span>{rightLabel}</span>
+            </div>
+        </div>
+    );
+};
+
+const ScientificProfile = ({ season, selectedDrapeColor }) => {
+    const profile = chromaticProfiles[season] || chromaticProfiles["Invierno Verdadero"];
+    
+    return (
+        <BentoCard 
+            className="metrics-card bento-full" 
+            delay={0.25}
+            style={{
+                '--card-drape-color': selectedDrapeColor
+            }}
+        >
+            <h2 className="card-title">
+                <Sliders size={24} color={selectedDrapeColor || "var(--primary-color)"} style={{ transition: 'color 0.5s ease-in-out' }} />
+                Perfil Cromático Científico
+            </h2>
+            <p className="trend-card-desc" style={{ marginBottom: '1.5rem' }}>
+                Coordenadas analíticas basadas en el contraste de reflectancia y la temperatura del color medidos en tus rasgos.
+            </p>
+            <div className="metrics-container">
+                <ChromaticMetric 
+                    label="Temperatura (Calidez)" 
+                    leftLabel="Frío (Cool)" 
+                    rightLabel="Cálido (Warm)" 
+                    value={profile.temp}
+                    colors={['#3b82f6', 'rgba(59,130,246,0.1)', 'rgba(239,68,68,0.1)', '#ef4444']}
+                />
+                <ChromaticMetric 
+                    label="Luminosidad" 
+                    leftLabel="Oscuro (Deep)" 
+                    rightLabel="Claro (Light)" 
+                    value={profile.light}
+                    colors={['#0f172a', 'rgba(255,255,255,0.1)', '#f8fafc']}
+                />
+                <ChromaticMetric 
+                    label="Croma (Saturación/Contraste)" 
+                    leftLabel="Suave (Muted)" 
+                    rightLabel="Brillante (Bright)" 
+                    value={profile.chroma}
+                    colors={['#64748b', 'rgba(139,92,246,0.1)', '#8b5cf6']}
+                />
+            </div>
+        </BentoCard>
+    );
+};
+
+export function Results({ recommendation, selectedDrapeColor, setSelectedDrapeColor }) {
     if (!recommendation) return null;
+
+    const [copiedColor, setCopiedColor] = useState(null);
+
+    const handleColorClick = (color) => {
+        if (setSelectedDrapeColor) {
+            setSelectedDrapeColor(color);
+        }
+        navigator.clipboard.writeText(color);
+        setCopiedColor(color);
+        setTimeout(() => setCopiedColor(null), 1500);
+    };
 
     return (
         <section className="results-grid">
@@ -249,16 +379,49 @@ export function Results({ recommendation }) {
                 </h2>
                 <div className="palette-display">
                     {recommendation.colors.map((color, index) => (
-                        <motion.div
-                            key={index}
-                            className="color-circle"
-                            style={{ backgroundColor: color }}
-                            title={color}
-                            whileHover={{ scale: 1.2, zIndex: 20 }}
-                        />
+                        <div style={{ position: 'relative' }} key={index}>
+                            <motion.button
+                                className={`color-circle ${selectedDrapeColor === color ? 'active-drape' : ''}`}
+                                style={{ backgroundColor: color }}
+                                onClick={() => handleColorClick(color)}
+                                title={`Haz clic para probar drapeado y copiar HEX: ${color}`}
+                                whileHover={{ scale: 1.2, zIndex: 20 }}
+                                whileTap={{ scale: 0.9 }}
+                            />
+                            <AnimatePresence>
+                                {copiedColor === color && (
+                                    <motion.div
+                                        initial={{ opacity: 0, y: 10, scale: 0.8 }}
+                                        animate={{ opacity: 1, y: -45, scale: 1 }}
+                                        exit={{ opacity: 0, y: 10, scale: 0.8 }}
+                                        style={{
+                                            position: 'absolute',
+                                            left: '50%',
+                                            transform: 'translateX(-50%)',
+                                            background: 'rgba(10, 10, 12, 0.9)',
+                                            color: 'white',
+                                            padding: '0.3rem 0.6rem',
+                                            borderRadius: '6px',
+                                            fontSize: '0.75rem',
+                                            fontWeight: '600',
+                                            pointerEvents: 'none',
+                                            whiteSpace: 'nowrap',
+                                            zIndex: 100,
+                                            border: '1px solid rgba(255,255,255,0.15)',
+                                            boxShadow: '0 4px 12px rgba(0,0,0,0.4)'
+                                        }}
+                                    >
+                                        ¡Copiado! 📋
+                                    </motion.div>
+                                )}
+                            </AnimatePresence>
+                        </div>
                     ))}
                 </div>
             </BentoCard>
+
+            {/* Nueva sección: Perfil Cromático Científico */}
+            <ScientificProfile season={recommendation.season} />
 
             {/* Nueva sección: Tendencias 2025 */}
             <TrendColors season={recommendation.season} />

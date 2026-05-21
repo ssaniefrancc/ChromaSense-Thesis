@@ -30,13 +30,23 @@ export function TutorialOverlay({ targetId, text, onClose }) {
         };
     }, [targetId]);
 
-    // Prevent body scroll while tutorial is active
+    // Prevent body scroll and handle Escape key
     useEffect(() => {
         document.body.style.overflow = 'hidden';
+        
+        const handleKeyDown = (e) => {
+            if (e.key === 'Escape') {
+                onClose();
+            }
+        };
+
+        window.addEventListener('keydown', handleKeyDown);
+        
         return () => {
             document.body.style.overflow = '';
+            window.removeEventListener('keydown', handleKeyDown);
         };
-    }, []);
+    }, [onClose]);
 
     if (!rect) return null;
 
@@ -51,6 +61,11 @@ export function TutorialOverlay({ targetId, text, onClose }) {
 
     const r = l + w;
     const b = t + h;
+
+    // Lógica de posicionamiento inteligente para el tooltip
+    // Si hay poco espacio a la derecha (> 70% de la pantalla), ponerlo a la izquierda
+    const showOnLeft = r > windowSize.w * 0.7;
+    const tooltipLeft = showOnLeft ? (l - 350) : (r + 30); // 350px es un ancho estimado del tooltip
 
     const maskStyle = {
         background: 'rgba(0, 0, 0, 0.4)', /* Más transparente para que pase la luz del fondo */
@@ -83,11 +98,11 @@ export function TutorialOverlay({ targetId, text, onClose }) {
 
             {/* Tooltip */}
             <div
-                className="tutorial-tooltip slide-in-left"
+                className={`tutorial-tooltip ${showOnLeft ? 'slide-in-right' : 'slide-in-left'}`}
                 style={{
                     position: 'fixed',
                     top: Math.max(20, t + (h / 2) - 80),
-                    left: r + 30, // to the right of the hole
+                    left: tooltipLeft,
                     zIndex: 10000
                 }}
             >

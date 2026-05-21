@@ -80,7 +80,7 @@ def create_session():
 
 @app.route('/api/sessions/<int:session_id>/feedback', methods=['PATCH'])
 def submit_feedback(session_id):
-    analysis_session = AnalysisSession.query.get(session_id)
+    analysis_session = db.session.get(AnalysisSession, session_id)
     if not analysis_session:
         return jsonify({"success": False, "error": "Sesion no encontrada"}), 404
         
@@ -106,7 +106,7 @@ def analyze_image():
     try:
         # Si hay sesión, guardar la imagen localmente y recuperar json de la encuesta
         if session_id:
-            analysis_session = AnalysisSession.query.get(session_id)
+            analysis_session = db.session.get(AnalysisSession, session_id)
             if analysis_session:
                 if analysis_session.initial_survey_data:
                     user_prefs = analysis_session.initial_survey_data
@@ -124,7 +124,7 @@ def analyze_image():
             
         # Si nos pasaron sessionId, actualizar el registro en la BD
         if session_id:
-            analysis_session = AnalysisSession.query.get(session_id)
+            analysis_session = db.session.get(AnalysisSession, session_id)
             if analysis_session and "prediction" in result:
                 prediction = result["prediction"]
                 if filepath_saved:

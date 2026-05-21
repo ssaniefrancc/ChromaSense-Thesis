@@ -1,5 +1,6 @@
 from datetime import datetime
 from database import db
+from sqlalchemy import CheckConstraint
 
 class AnalysisSession(db.Model):
     __tablename__ = 'analysis_sessions'
@@ -14,16 +15,20 @@ class AnalysisSession(db.Model):
     
     # Resultados del análisis del Motor IA
     photo_filepath = db.Column(db.String(255), nullable=True)
-    detected_season = db.Column(db.String(50), nullable=True)
+    detected_season = db.Column(db.String(50), nullable=True, index=True)
     color_palette = db.Column(db.JSON, nullable=True)
     ai_recommendations = db.Column(db.Text, nullable=True)
     
     # Resultado general de la experiencia (Encuesta final)
     final_rating = db.Column(db.Integer, nullable=True)
     final_comments = db.Column(db.Text, nullable=True)
+
+    __table_args__ = (
+        CheckConstraint('final_rating >= 1 AND final_rating <= 5', name='check_rating_range'),
+    )
     
     # Metadatos del sistema
-    created_at = db.Column(db.DateTime, default=datetime.now)
+    created_at = db.Column(db.DateTime, default=datetime.utcnow, index=True)
 
     def to_dict(self):
         return {
