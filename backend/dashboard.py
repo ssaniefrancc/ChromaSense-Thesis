@@ -180,6 +180,10 @@ with st.sidebar:
         max_date = df_raw['created_at'].max().date()
         date_range = st.date_input("Rango de Fechas", [min_date, max_date])
         
+        # Evitar IndexError si el usuario solo ha seleccionado la fecha de inicio
+        start_date = date_range[0]
+        end_date = date_range[1] if len(date_range) > 1 else max_date
+
         # Filtro de Estación
         seasons = sorted(df_raw['detected_season'].dropna().unique())
         selected_seasons = st.multiselect("Estaciones", seasons, default=seasons)
@@ -189,8 +193,8 @@ with st.sidebar:
         
         # Aplicar filtros
         df = df_raw[
-            (df_raw['created_at'].dt.date >= date_range[0]) & 
-            (df_raw['created_at'].dt.date <= date_range[1]) &
+            (df_raw['created_at'].dt.date >= start_date) & 
+            (df_raw['created_at'].dt.date <= end_date) &
             (df_raw['detected_season'].isin(selected_seasons)) &
             (df_raw['final_rating'].fillna(0) >= min_rating)
         ]
@@ -451,4 +455,3 @@ st.sidebar.download_button(
     width='stretch'
 )
 st.sidebar.caption("ChromaSense v1.2 | Powered by Gemini 2.5 Flash")
-
