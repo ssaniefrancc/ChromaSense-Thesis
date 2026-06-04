@@ -63,43 +63,65 @@ class ColorAnalyzer:
         hair_hsv = cv2.cvtColor(np.uint8([[hair_color]]), cv2.COLOR_BGR2HSV)[0][0]
 
         skin_hue = skin_hsv[0]
-        # Pieles frías suelen tener H < 10 (hacia el rosa/neutro) o en los bordes del rojo.
-        # Pieles cálidas (otoño, primavera) tienen más dorado/durazno, es decir H entre 11 y 35.
-        is_warm_skin = (10 < skin_hue < 35)
-
+        skin_sat = skin_hsv[1]
         skin_val = int(skin_hsv[2])
         hair_val = int(hair_hsv[2])
         eye_val = int(eye_hsv[2])
+
+        # Mejorar la detección de temperatura (cálido vs frío)
+        # Hues menores a 11 suelen ser rosados/rojizos (Fríos)
+        # Hues entre 11 y 22 suelen ser durazno/dorado (Cálidos)
+        # Hues mayores a 22 suelen ser olivo/amarillento. El olivo a menudo se comporta como frío (Invierno) 
+        # en colorimetría, pero el amarillo puro es cálido. 
+        # Usaremos H entre 11 y 22 como cálido puro, y consideraremos la saturación.
+        is_warm_skin = (11 <= skin_hue <= 22)
         
-        # Calculamos los contrastes de luminosidad
-        contrast_hair = abs(skin_val - hair_val)
-        contrast_eyes = abs(skin_val - eye_val)
-        avg_contrast = (contrast_hair + contrast_eyes) / 2
+        # Si la saturación es muy baja (piel cetrina/grisácea), suele ser fría (Verano/Invierno Suave)
+        if skin_sat < 40:
+            is_warm_skin = False
+
+        # Contrastes (principalmente piel vs cabello)
+        contrast = abs(skin_val - hair_val)
         
-        # Umbral equilibrado para alto contraste
-        is_high_contrast = avg_contrast > 75
+        # Luminosidad general (promedio de piel y cabello)
+        overall_lightness = (skin_val + hair_val) / 2
 
         # Decision Tree Profesional de 12 Estaciones
-        if is_high_contrast:
-            # Personas con diferencias extremas de luz y sombra en su rostro
+        if contrast > 85:
+            # Personas con alto contraste (Inviernos y Primaveras Brillantes / Otoños Profundos)
             if is_warm_skin:
-                season = "Primavera Brillante" if avg_contrast > 110 else "Primavera Verdadera"
+                if overall_lightness < 110:
+                    season = "Otoño Profundo" # Contraste alto pero oscuros en general
+                else:
+                    season = "Primavera Brillante" if contrast > 115 else "Primavera Verdadera"
             else:
-                season = "Invierno Brillante" if avg_contrast > 110 else "Invierno Verdadero"
-        else:
-            # Personas con colores más armonizados o similares entre sí
-            if skin_val > 180:
+                if overall_lightness < 100:
+                    season = "Invierno Profundo"
+                else:
+                    season = "Invierno Brillante" if contrast > 115 else "Invierno Verdadero"
+        elif contrast < 45:
+            # Personas con bajo contraste (Veranos, Primaveras Claras, Otoños Suaves)
+            if overall_lightness > 160:
                 # Predominancia de luz absoluta
                 season = "Primavera Clara" if is_warm_skin else "Verano Claro"
-            elif skin_val < 110:
+            elif overall_lightness < 100:
                 # Predominancia de oscuridad/profundidad absoluta
                 season = "Otoño Profundo" if is_warm_skin else "Invierno Profundo"
             else:
                 # Tonos medios o suaves
-                if is_warm_skin:
-                    season = "Otoño Suave" if avg_contrast < 45 else "Otoño Verdadero"
+                season = "Otoño Suave" if is_warm_skin else "Verano Suave"
+        else:
+            # Contraste Medio (45 - 85)
+            if is_warm_skin:
+                if overall_lightness > 140:
+                    season = "Primavera Verdadera"
                 else:
-                    season = "Verano Suave" if avg_contrast < 45 else "Verano Verdadero"
+                    season = "Otoño Verdadero"
+            else:
+                if overall_lightness > 140:
+                    season = "Verano Verdadero"
+                else:
+                    season = "Invierno Verdadero"
 
         TENDENCIAS = {
             "Primavera Clara": {
@@ -179,7 +201,35 @@ class ColorAnalyzer:
         info = TENDENCIAS[season]
         color_warning = info["color_warning"]
 
-        return season, info["palette"], info["clothes"], info["style"], info["trend"], info["trend_desc"], color_warning
+        # ─── Cálculo de confianza del árbol de decisiones (componente 2) ───
+        # Factor A: margen del Hue respecto al rango cálido (11-22)
+        hue_half_range = 5.5  # (22-11)/2
+        if is_warm_skin:
+            hue_margin = float(np.clip(min(skin_hue - 11, 22 - skin_hue) / hue_half_range, 0.0, 1.0))
+        else:
+            dist_from_warm = min(abs(int(skin_hue) - 11), abs(int(skin_hue) - 22))
+            hue_margin = float(np.clip(dist_from_warm / hue_half_range, 0.0, 1.0))
+
+        # Factor B: margen del contraste respecto a sus umbrales (45 y 85)
+        if contrast > 85:
+            contrast_margin = float(np.clip((contrast - 85) / 100.0, 0.0, 1.0))
+        elif contrast < 45:
+            contrast_margin = float(np.clip((45 - contrast) / 45.0, 0.0, 1.0))
+        else:  # zona media: distancia al borde más cercano
+            contrast_margin = float(np.clip(min(contrast - 45, 85 - contrast) / 20.0, 0.0, 1.0))
+
+        # Factor C: margen de la luminosidad general respecto a sus umbrales
+        if overall_lightness > 160:
+            lightness_margin = float(np.clip((overall_lightness - 160) / 95.0, 0.0, 1.0))
+        elif overall_lightness < 100:
+            lightness_margin = float(np.clip((100 - overall_lightness) / 100.0, 0.0, 1.0))
+        else:
+            lightness_margin = float(np.clip(abs(overall_lightness - 140) / 40.0, 0.0, 1.0))
+
+        threshold_score = (hue_margin * 0.40) + (contrast_margin * 0.40) + (lightness_margin * 0.20)
+        threshold_score = float(np.clip(threshold_score, 0.0, 1.0))
+
+        return season, info["palette"], info["clothes"], info["style"], info["trend"], info["trend_desc"], color_warning, threshold_score
 
     def generate_ai_fashion_advice(self, season, skin_tone_label, skin_hex, hair_hex, eye_hex, fav_color=None, fav_style=None):
         """Genera recomendaciones únicas usando Gemini"""
@@ -223,7 +273,7 @@ class ColorAnalyzer:
         }}
         """
         try:
-            model = genai.GenerativeModel("gemini-1.5-flash")
+            model = genai.GenerativeModel("gemini-2.0-flash")
             response = model.generate_content(
                 prompt,
                 generation_config={"response_mime_type": "application/json"}
@@ -363,7 +413,20 @@ class ColorAnalyzer:
         except Exception as e:
             return {"error": f"Error al extraer colores precisos: {str(e)}"}
 
-        season, palette, clothes, style, trend, trend_desc, color_warning = self.determine_season(skin_color, eyes_color, hair_color)
+        # ─── Componente 1: Dispersión de muestras de cabello (50% del score final) ───
+        # Std dev baja = muestras consistentes = alta confianza
+        if len(hair_samples) >= 2:
+            hair_std = float(np.mean(np.std(hair_samples, axis=0)))  # std promedio en BGR
+            dispersion_score = float(np.clip(1.0 - (hair_std / 60.0), 0.0, 1.0))
+        else:
+            dispersion_score = 0.5  # solo 1 muestra: confianza media
+
+        # ─── Componente 3: Calidad de landmarks (15% del score final) ───
+        # MediaPipe detecta hasta 478 puntos; más puntos = rostro más visible
+        MEDIAPIPE_MAX_LANDMARKS = 478
+        landmark_score = float(np.clip(len(landmarks) / MEDIAPIPE_MAX_LANDMARKS, 0.0, 1.0))
+
+        season, palette, clothes, style, trend, trend_desc, color_warning, threshold_score = self.determine_season(skin_color, eyes_color, hair_color)
 
         user_prefs = user_prefs or {}
         fav_color_raw = user_prefs.get('favoriteColor')
@@ -391,11 +454,20 @@ class ColorAnalyzer:
             if "color_warning" in ai_advice:
                 color_warning = ai_advice["color_warning"]
 
+        # ─── Score final de confianza ponderado ───
+        # 50% dispersión de muestras + 35% distancia al umbral + 15% calidad landmarks
+        confidence = round(
+            (dispersion_score * 0.50) +
+            (threshold_score  * 0.35) +
+            (landmark_score   * 0.15),
+            4
+        )
+
         return {
             "success": True,
             "prediction": {
                 "season": season,
-                "confidence": 0.95,
+                "confidence": confidence,
                 "palette": palette,
                 "clothes": clothes,
                 "detected_colors": {

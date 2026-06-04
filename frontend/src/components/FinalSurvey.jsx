@@ -27,13 +27,6 @@ export const FinalSurvey = ({ onSubmit, onClose, onCancel }) => {
     return (
         <div className="survey-modal-overlay">
             <div className="survey-modal" style={{position: 'relative'}}>
-                <button 
-                    type="button" 
-                    onClick={onCancel} 
-                    style={{position: 'absolute', top: '20px', right: '25px', background: 'transparent', border: 'none', color: '#71717a', fontSize: '1.5rem', cursor: 'pointer'}}
-                >
-                    ✕
-                </button>
                 <h2 className="survey-title">¿Qué te parecieron los resultados?</h2>
                 <p className="survey-subtitle">Ayúdanos a evaluar el rendimiento del motor de IA.</p>
                 

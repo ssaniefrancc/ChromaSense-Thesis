@@ -220,7 +220,7 @@
     }
 
     .privacy-actions {
-        flex-direction: column;
+        flex-direction: column-reverse;
         align-items: center;
     }
     .btn-decline, .btn-accept {

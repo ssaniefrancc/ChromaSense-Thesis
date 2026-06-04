@@ -1,6 +1,5 @@
 import { useState, useEffect, useRef } from 'react'
 import { Camera, RefreshCw, Maximize, Scan } from 'lucide-react'
-import { detectFace } from '../services/api'
 import { motion } from 'framer-motion'
 
 export function WebcamCapture({ onPhotoTaken }) {
@@ -8,9 +7,8 @@ export function WebcamCapture({ onPhotoTaken }) {
     const canvasRef = useRef(null)
     const [stream, setStream] = useState(null)
     const [error, setError] = useState(null)
-    const [isDetecting, setIsDetecting] = useState(true)
-    const [detectionMsg, setDetectionMsg] = useState('Buscando rostro...')
-    const detectionInterval = useRef(null)
+    const [isDetecting, setIsDetecting] = useState(false)
+    const [detectionMsg, setDetectionMsg] = useState('Cámara activa. Captura tu foto.')
 
     useEffect(() => {
         let activeStream = null;
@@ -35,67 +33,12 @@ export function WebcamCapture({ onPhotoTaken }) {
             if (activeStream) {
                 activeStream.getTracks().forEach(track => track.stop())
             }
-            if (detectionInterval.current) {
-                clearInterval(detectionInterval.current)
-            }
         }
     }, [])
-
-    useEffect(() => {
-        if (!stream || !isDetecting) return;
-
-        detectionInterval.current = setInterval(async () => {
-            if (!videoRef.current || !canvasRef.current) return;
-
-            const video = videoRef.current;
-            const canvas = canvasRef.current;
-            
-            // Set canvas dimensions to match video
-            canvas.width = video.videoWidth;
-            canvas.height = video.videoHeight;
-            
-            const context = canvas.getContext('2d');
-            context.drawImage(video, 0, 0, canvas.width, canvas.height);
-            
-            canvas.toBlob(async (blob) => {
-                if (!blob) return;
-                
-                try {
-                    // Create a File object from the blob to send it
-                    const file = new File([blob], "capture.jpg", { type: "image/jpeg" })
-                    const result = await detectFace(file)
-                    
-                    if (result.success && isDetecting) {
-                        setIsDetecting(false)
-                        setDetectionMsg('¡Rostro detectado! Procesando...')
-                        clearInterval(detectionInterval.current)
-                        
-                        // Wait a tiny bit so the user sees the success message
-                        setTimeout(() => {
-                            if (stream) {
-                                stream.getTracks().forEach(track => track.stop())
-                            }
-                            onPhotoTaken(file)
-                        }, 800)
-                    }
-                } catch (e) {
-                    console.error("Error detecting face:", e)
-                }
-            }, 'image/jpeg', 0.8)
-            
-        }, 1000)
-
-        return () => {
-            if (detectionInterval.current) {
-                clearInterval(detectionInterval.current)
-            }
-        }
-    }, [stream, isDetecting, onPhotoTaken])
 
     const handleManualCapture = () => {
         if (!videoRef.current || !canvasRef.current) return;
         setIsDetecting(false);
-        clearInterval(detectionInterval.current);
         
         const video = videoRef.current;
         const canvas = canvasRef.current;

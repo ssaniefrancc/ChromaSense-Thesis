@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Sparkles, Printer, X } from 'lucide-react'
+import { Sparkles, Printer, X, Camera } from 'lucide-react'
 import './index.css'
 import { Sidebar } from './components/Sidebar'
 import { UploadZone } from './components/UploadZone'
@@ -249,6 +249,17 @@ function App() {
                                             >
                                                 <Printer size={20} />
                                                 Descargar PDF
+                                            </motion.button>
+
+                                            <motion.button
+                                                className="btn-action-glow pulse-border-glow"
+                                                style={{ background: 'rgba(255,255,255,0.05)', color: 'var(--text-primary)', border: '1px solid var(--primary-color)', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.5rem' }}
+                                                onClick={clearImage}
+                                                whileHover={{ scale: 1.05 }}
+                                                whileTap={{ scale: 0.95 }}
+                                            >
+                                                <Camera size={20} />
+                                                Retomar Foto
                                             </motion.button>
 
                                             <motion.button

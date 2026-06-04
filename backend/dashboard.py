@@ -189,7 +189,7 @@ with st.sidebar:
         selected_seasons = st.multiselect("Estaciones", seasons, default=seasons)
         
         # Filtro de Calificación
-        min_rating = st.slider("Calificación Mínima", 1, 5, 1)
+        min_rating = st.slider("Calificación Mínima (0 = Sin calificar)", 0, 5, 0)
         
         # Aplicar filtros
         df = df_raw[
@@ -374,16 +374,15 @@ with tab3:
             col_img, col_info = st.columns([1, 2])
             
             with col_img:
-                # Mostrar imagen si existe
-                img_path = session_data['photo_filepath']
-                # Nota: En desarrollo local, streamlit puede leer la ruta relativa si está en la misma carpeta o subcarpeta
-                # Intentamos leerlo desde 'backend/uploads/...'
-                full_img_path = os.path.join(os.getcwd(), 'backend', img_path) if img_path else None
-                
-                if full_img_path and os.path.exists(full_img_path):
-                    st.image(full_img_path, width='stretch', caption="Imagen Analizada")
-                else:
-                    st.image("https://placehold.co/400x500/1e1e1e/a855f7?text=Imagen+no+disponible", width='stretch')
+                st.markdown("""
+                <div style="display: flex; justify-content: center; align-items: center; height: 100%; min-height: 400px; background-color: rgba(255, 255, 255, 0.03); border-radius: 20px; border: 1px dashed rgba(255, 255, 255, 0.2);">
+                    <div style="text-align: center; padding: 20px;">
+                        <div style="font-size: 4rem; margin-bottom: 10px;">🔒</div>
+                        <h4 style="color: #e2e8f0; margin-bottom: 10px;">Protección de Datos</h4>
+                        <p style="color: #94a3b8; font-size: 0.9em; margin-bottom: 0;">Las fotografías están ocultas por motivos de privacidad y seguridad.</p>
+                    </div>
+                </div>
+                """, unsafe_allow_html=True)
             
             with col_info:
                 st.markdown(f"""

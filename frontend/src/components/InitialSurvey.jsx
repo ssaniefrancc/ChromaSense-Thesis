@@ -188,8 +188,7 @@ export const InitialSurvey = ({ onComplete, onSkip }) => {
                                 autoFocus
                                 required
                             />
-                            <div className="survey-actions">
-                                <button type="button" className="btn-secondary" onClick={onSkip}>Omitir todo</button>
+                            <div className="survey-actions" style={{ justifyContent: 'flex-end' }}>
                                 <button type="submit" className="btn-primary">Siguiente</button>
                             </div>
                         </form>
@@ -228,9 +227,6 @@ export const InitialSurvey = ({ onComplete, onSkip }) => {
                     )}
                 </div>
 
-                {currentQuestion.type === 'grid' && (
-                    <button className="btn-skip-small" onClick={onSkip}>Saltar encuesta</button>
-                )}
             </div>
         </div>
     );

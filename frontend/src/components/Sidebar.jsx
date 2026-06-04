@@ -23,15 +23,17 @@ export function Sidebar({ inputMode, onModeChange, hasRecommendation, tutorialFi
 
                 <div id="sidebar-toggle-group" className="sidebar-toggle">
                     <button
-                        className={`sidebar-btn ${inputMode === 'upload' ? 'active' : ''}`}
-                        onClick={() => onModeChange('upload')}
+                        className={`sidebar-btn ${inputMode === 'upload' ? 'active' : ''} ${hasRecommendation ? 'disabled-btn' : ''}`}
+                        onClick={() => !hasRecommendation && onModeChange('upload')}
+                        style={{ opacity: hasRecommendation ? 0.5 : 1, cursor: hasRecommendation ? 'not-allowed' : 'pointer' }}
                     >
                         <Upload size={20} />
                         <span>Subir Imagen</span>
                     </button>
                     <button
-                        className={`sidebar-btn ${inputMode === 'camera' ? 'active' : ''}`}
-                        onClick={() => onModeChange('camera')}
+                        className={`sidebar-btn ${inputMode === 'camera' ? 'active' : ''} ${hasRecommendation ? 'disabled-btn' : ''}`}
+                        onClick={() => !hasRecommendation && onModeChange('camera')}
+                        style={{ opacity: hasRecommendation ? 0.5 : 1, cursor: hasRecommendation ? 'not-allowed' : 'pointer' }}
                     >
                         <Camera size={20} />
                         <span>Usar Cámara</span>
