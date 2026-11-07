@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Sparkles, Printer, X, Camera } from 'lucide-react'
+import { Sparkles, Printer, Camera, ArrowUpRight, Palette, ScanFace, Shirt } from 'lucide-react'
 import './index.css'
 import { Sidebar } from './components/Sidebar'
 import { UploadZone } from './components/UploadZone'
@@ -13,10 +13,11 @@ import { PrivacyModal } from './components/PrivacyModal'
 import { TutorialOverlay } from './components/TutorialOverlay'
 import { ErrorModal } from './components/ErrorModal'
 import { analyzeImage, createSession, submitFeedback } from './services/api'
-import { motion, AnimatePresence } from 'framer-motion'
+import { motion, AnimatePresence, useReducedMotion } from 'framer-motion'
+import { createPortal } from 'react-dom'
 import { useEffect } from 'react'
 
-import { AnimatedBackground } from './components/AnimatedBackground'
+import { Header } from './components/Header'
 
 function App() {
     const [hasStarted, setHasStarted] = useState(false)
@@ -33,16 +34,17 @@ function App() {
     const [showPulse, setShowPulse] = useState(false)
     const [errorMsg, setErrorMsg] = useState(null)
     const [tutorialFinished, setTutorialFinished] = useState(false)
-    const [isVideoExpanded, setIsVideoExpanded] = useState(false)
+    const reduceMotion = useReducedMotion()
     const [selectedDrapeColor, setSelectedDrapeColor] = useState(null)
 
     const clearImage = () => {
+        setShowPulse(false)
         setImage(null)
         setRecommendation(null)
         setSelectedDrapeColor(null)
         // Reset theme
-        document.documentElement.style.setProperty('--primary-color', 'var(--primary-color)')
-        document.documentElement.style.setProperty('--secondary-color', 'var(--secondary-color)')
+        document.documentElement.style.removeProperty('--primary-color')
+        document.documentElement.style.removeProperty('--secondary-color')
     }
 
 
@@ -64,11 +66,10 @@ function App() {
                     season: data.prediction.season,
                     colors: data.prediction.palette,
                     clothes: data.prediction.clothes,
-                    fashion: data.prediction.fashion
+                    fashion: data.prediction.fashion,
+                    chromaticProfile: data.prediction.chromatic_profile
                 })
-                // Trigger pulse animation
-                setShowPulse(true);
-                setTimeout(() => setShowPulse(false), 1500);
+
             }
         } catch (error) {
             console.error('Error:', error)
@@ -84,30 +85,28 @@ function App() {
             document.documentElement.style.setProperty('--primary-color', recommendation.colors[0])
             document.documentElement.style.setProperty('--secondary-color', recommendation.colors[1])
             setSelectedDrapeColor(recommendation.colors[0])
+            setShowPulse(true)
+        }
+        return () => {
+            document.documentElement.style.removeProperty('--primary-color')
+            document.documentElement.style.removeProperty('--secondary-color')
         }
     }, [recommendation])
 
     return (
         <div className="app-container">
-            <AnimatedBackground />
+            <Header showAnalytics={!hasStarted} />
 
-            <AnimatePresence>
-                {showPulse && (
-                    <motion.div
-                        initial={{ clipPath: 'circle(0% at 50% 50%)', opacity: 1 }}
-                        animate={{ clipPath: 'circle(150% at 50% 50%)', opacity: 0 }}
-                        exit={{ opacity: 0 }}
-                        transition={{ duration: 1.5, ease: "easeOut" }}
-                        style={{
-                            position: 'fixed',
-                            top: 0, left: 0, right: 0, bottom: 0,
-                            background: 'var(--primary-color)',
-                            zIndex: 9999,
-                            pointerEvents: 'none'
-                        }}
-                    />
+            {createPortal(<AnimatePresence>
+                {showPulse && recommendation && (
+                    <motion.div className="palette-pulse" aria-hidden="true"
+                        initial={{ clipPath: reduceMotion ? 'none' : 'circle(0% at 50% 50%)', opacity: reduceMotion ? 0.12 : 0.9 }}
+                        animate={{ clipPath: reduceMotion ? 'none' : 'circle(150% at 50% 50%)', opacity: 0 }}
+                        transition={{ duration: reduceMotion ? 0.25 : 1.5, ease: 'easeOut' }}
+                        style={{ backgroundColor: recommendation.colors[0] }}
+                        onAnimationComplete={() => setShowPulse(false)} />
                 )}
-            </AnimatePresence>
+            </AnimatePresence>, document.body)}
 
             {errorMsg && (
                 <ErrorModal 
@@ -122,22 +121,23 @@ function App() {
             {!hasStarted ? (
                 <div className="welcome-screen slide-up">
                     <div className="welcome-content">
-                        <div className="welcome-logo-container">
-                            <Sparkles size={64} className="welcome-logo-icon" />
-                        </div>
-                        <h1 className="hero-title">Chroma Sense</h1>
-                        <p className="hero-subtitle">
-                            Sube tu foto o usa la cámara para que nuestra IA analice tus rasgos, recomendándote tu paleta ideal y prendas clave.
-                        </p>
-                        <motion.button
-                            className="btn-start"
-                            onClick={() => setShowPrivacyModal(true)}
-                            whileHover={{ scale: 1.05 }}
-                            whileTap={{ scale: 0.95 }}
-                        >
-                            Comenzar
-                        </motion.button>
+                        <span className="eyebrow">TU COLOR. TU IDENTIDAD.</span>
+                        <h1 className="hero-title">Tu esencia.<br /><span>En perfecta armonía.</span></h1>
+                        <p className="hero-subtitle">Descubre los colores que conectan con tus rasgos.<br />Una fotografía es el comienzo de un estilo más tuyo.</p>
+                        <motion.button className="btn-start" onClick={() => setShowPrivacyModal(true)} whileHover={{ y: -2 }} whileTap={{ scale: 0.98 }}>Descubrir mis colores <ArrowUpRight size={18} /></motion.button>
+                        <span className="hero-footnote">Colorimetría personal, con inteligencia artificial.</span>
                     </div>
+                    <div className="color-showcase" aria-label="Las etapas de tu análisis de color">
+                        <article className="showcase-card showcase-left"><span className="showcase-label"><ScanFace size={16} /> TU PUNTO DE PARTIDA</span><div className="face-study"><ScanFace size={72} strokeWidth={.7} /></div><h2>Todo empieza contigo.</h2><p>Una foto con luz natural.<br />Tus rasgos, sin filtros.</p><span className="showcase-tag">01 / Fotografía</span></article>
+                        <article className="showcase-card showcase-center"><span className="showcase-label"><Sparkles size={16} /> TU ARMONÍA PERSONAL</span><div className="color-orbit"><span /><span /><span /><span /></div><h2>Cada matiz cuenta.</h2><p>Temperatura, luminosidad y contraste.<br />Explora lo que te hace brillar.</p><div className="sample-spectrum" aria-hidden="true"><i /><i /><i /><i /><i /><i /></div><span className="showcase-tag">02 / Tu paleta</span></article>
+                        <article className="showcase-card showcase-right"><span className="showcase-label"><Shirt size={16} /> UN ESTILO MÁS TUYO</span><div className="style-study"><Shirt size={64} strokeWidth={.8} /></div><h2>Llévalo a tu día a día.</h2><p>Colores, prendas y combinaciones.<br />Un informe para volver a consultar.</p><span className="showcase-tag">03 / Inspiración</span></article>
+                    </div>
+                    <div className="journey-grid">
+                        <article><ScanFace size={22} /><h2>Captura tu esencia</h2><p>Usa tu cámara o sube una fotografía con luz natural.</p></article>
+                        <article><Palette size={22} /><h2>Explora tus colores</h2><p>Conoce tu estación y prueba cada tono sobre tu fotografía.</p></article>
+                        <article><Shirt size={22} /><h2>Encuentra tu armonía</h2><p>Descubre prendas y guarda tu informe personalizado.</p></article>
+                    </div>
+                    <footer className="welcome-footer"><span>ChromaSense®</span><span>Tu identidad, desde otra perspectiva.</span><span>COLORIMETRÍA + IA</span></footer>
                     {showPrivacyModal && (
                         <PrivacyModal
                             onAccept={() => {
@@ -174,13 +174,12 @@ function App() {
                         onModeChange={handleModeChange}
                         hasRecommendation={recommendation !== null}
                         tutorialFinished={tutorialFinished}
-                        onShowVideo={() => setIsVideoExpanded(true)}
+                        onShowTutorial={() => setShowTutorial(true)}
                     />
 
                     {showTutorial && (
                         <TutorialOverlay
-                            targetId="sidebar-toggle-group"
-                            text="Usa estos botones para elegir tu método de captura. Puedes subir una imagen o usar la cámara para que nuestra IA te evalúe."
+                            hasRecommendation={Boolean(recommendation)}
                             onClose={() => {
                                 setShowTutorial(false);
                                 setTutorialFinished(true);
@@ -188,11 +187,21 @@ function App() {
                         />
                     )}
 
-                    <main className="content-area">
+                    <main className="content-area authkit-studio" >
+                        <div className="studio-heading">
+                            <span className="eyebrow">COLORIMETRÍA PERSONAL</span>
+                            <h1>{recommendation ? 'Tu esencia, en color.' : 'Una nueva forma de verte.'}</h1>
+                            <p>{recommendation ? 'Una paleta que conecta con tus rasgos. Explora, combina y encuentra lo que te hace brillar.' : 'Descubre la armonía de tus rasgos y los colores que la acompañan.'}</p>
+                        </div>
+                        <ol className="studio-progress" aria-label="Progreso del análisis">
+                            <li className={!loading && !recommendation ? 'current' : 'complete'} aria-current={!loading && !recommendation ? 'step' : undefined}><span>01</span> Tu fotografía</li>
+                            <li className={loading ? 'current' : recommendation ? 'complete' : ''} aria-current={loading ? 'step' : undefined}><span>02</span> El análisis</li>
+                            <li className={recommendation ? 'current' : ''} aria-current={recommendation ? 'step' : undefined}><span>03</span> Tus colores</li>
+                        </ol>
                         {loading && <AnalysisLoader />}
 
                         {!loading && !recommendation && (
-                            <div className="capture-container scale-in">
+                            <div id="capture-workspace" className="capture-container scale-in">
                                 <AnimatePresence mode="wait">
                                     {inputMode === 'upload' ? (
                                         <motion.div
@@ -233,7 +242,7 @@ function App() {
                                         selectedDrapeColor={selectedDrapeColor}
                                         setSelectedDrapeColor={setSelectedDrapeColor}
                                     />
-                                    <div className="results-actions" style={{ textAlign: 'center', marginTop: '3rem', padding: '2.5rem', background: 'color-mix(in srgb, var(--primary-color) 8%, transparent)', borderRadius: '24px', border: '1px solid color-mix(in srgb, var(--primary-color) 20%, transparent)', boxShadow: '0 10px 30px rgba(0,0,0,0.2)' }}>
+                                    <div id="report-actions" className="results-actions" style={{ textAlign: 'center', marginTop: '3rem', padding: '2.5rem', background: 'color-mix(in srgb, var(--primary-color) 8%, transparent)', borderRadius: '24px', border: '1px solid color-mix(in srgb, var(--primary-color) 20%, transparent)', boxShadow: '0 10px 30px rgba(0,0,0,0.2)' }}>
                                         <h3 style={{ fontFamily: 'var(--font-heading)', fontSize: '1.5rem', marginBottom: '0.5rem', color: 'var(--text-primary)' }}>¿Terminaste de revisar tu informe?</h3>
                                         <p style={{ fontSize: '1.05rem', color: 'var(--text-secondary)', marginBottom: '2rem', maxWidth: '600px', margin: '0 auto', lineHeight: '1.6' }}>
                                             Te recomendamos descargar el <strong style={{ color: 'var(--secondary-color)' }}>Reporte PDF</strong> para guardarlo. Al finalizar, nos ayudarías muchísimo dejando una breve reseña de tu experiencia para seguir mejorando.
@@ -274,7 +283,7 @@ function App() {
                                     </div>
                                 </div>
                                 <div 
-                                    className="image-fixed-sidebar fade-in"
+                                    id="analysis-photo" className="image-fixed-sidebar fade-in"
                                     style={{
                                         '--drape-color': selectedDrapeColor
                                     }}
@@ -365,8 +374,12 @@ function App() {
                         {showFinalSurvey && (
                             <FinalSurvey
                                 onSubmit={async (rating, comments) => {
-                                    if (sessionId) {
-                                        await submitFeedback(sessionId, rating, comments);
+                                    if (!sessionId) {
+                                        throw new Error('No hay una sesión activa. Guarda tu informe e inicia un nuevo análisis para enviar una valoración.');
+                                    }
+                                    const result = await submitFeedback(sessionId, rating, comments);
+                                    if (!result?.success) {
+                                        throw new Error('No se pudo guardar la valoración. Inténtalo nuevamente.');
                                     }
                                 }}
                                 onClose={() => {
@@ -381,84 +394,13 @@ function App() {
                             />
                         )}
                     </main>
-                    <PrintTemplate userName={userName} image={image} recommendation={recommendation} />
                 </div>
             )}
 
-            <AnimatePresence>
-                {isVideoExpanded && (
-                    <motion.div
-                        initial={{ opacity: 0 }}
-                        animate={{ opacity: 1 }}
-                        exit={{ opacity: 0 }}
-                        style={{
-                            position: 'fixed',
-                            top: 0, left: 0, right: 0, bottom: 0,
-                            background: 'rgba(0,0,0,0.85)',
-                            backdropFilter: 'blur(10px)',
-                            zIndex: 10000,
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            padding: '1.5rem'
-                        }}
-                        onClick={() => setIsVideoExpanded(false)}
-                    >
-                        <motion.div
-                            initial={{ scale: 0.8, opacity: 0 }}
-                            animate={{ scale: 1, opacity: 1 }}
-                            exit={{ scale: 0.8, opacity: 0 }}
-                            transition={{ type: 'spring', bounce: 0.2, duration: 0.4 }}
-                            style={{
-                                position: 'relative',
-                                width: '100%',
-                                maxWidth: '900px',
-                                aspectRatio: '16/9',
-                                background: '#000',
-                                borderRadius: '24px',
-                                overflow: 'hidden',
-                                boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.5), 0 0 40px color-mix(in srgb, var(--primary-color) 40%, transparent)'
-                            }}
-                            onClick={e => e.stopPropagation()}
-                        >
-                            <button
-                                onClick={() => setIsVideoExpanded(false)}
-                                style={{
-                                    position: 'absolute',
-                                    top: '1.5rem', right: '1.5rem',
-                                    background: 'rgba(255,255,255,0.1)',
-                                    border: '1px solid rgba(255,255,255,0.2)',
-                                    color: 'white',
-                                    width: '44px', height: '44px',
-                                    borderRadius: '50%',
-                                    display: 'flex', alignItems: 'center', justifyContent: 'center',
-                                    cursor: 'pointer', zIndex: 10,
-                                    backdropFilter: 'blur(5px)',
-                                    transition: 'all 0.2s'
-                                }}
-                                onMouseEnter={(e) => {
-                                    e.currentTarget.style.background = 'var(--primary-color)';
-                                    e.currentTarget.style.transform = 'scale(1.1)';
-                                }}
-                                onMouseLeave={(e) => {
-                                    e.currentTarget.style.background = 'rgba(255,255,255,0.1)';
-                                    e.currentTarget.style.transform = 'scale(1)';
-                                }}
-                            >
-                                <X size={24} />
-                            </button>
-                            <video
-                                autoPlay
-                                controls
-                                playsInline
-                                style={{ width: '100%', height: '100%', objectFit: 'contain' }}
-                            >
-                                <source src="/videos/tutorial.mp4" type="video/mp4" />
-                            </video>
-                        </motion.div>
-                    </motion.div>
-                )}
-            </AnimatePresence>
+            {recommendation && createPortal(
+                <PrintTemplate userName={userName} image={image} recommendation={recommendation} />,
+                document.body,
+            )}
 
             <AnimatePresence>
                 {recommendation && (

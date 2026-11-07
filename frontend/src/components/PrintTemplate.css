@@ -1,303 +1,169 @@
-@page {
-    size: A4;
-    margin: 1cm;
-}
-
 .print-template {
-    display: none; /* Oculto en web, solo visible al imprimir */
+    display: none;
 }
 
-/* Base styles for when html2pdf makes the element temporarily visible */
-.print-template .print-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-    margin-bottom: 1rem;
-}
-.print-template .print-name-section { flex: 1; padding-top: 1rem; }
-.print-template .print-name {
-    font-size: 2rem; font-weight: bold;
-    margin: 0 0 0.3rem 0; color: #000; text-transform: capitalize;
-}
-.print-template .print-divider {
-    height: 3px; background-color: #000; width: 100%; max-width: 400px;
-}
-.print-template .print-photo-section { margin-left: 2rem; }
-.print-template .print-photo {
-    width: 140px; height: 175px; object-fit: cover;
-    border: 2px solid #000; border-radius: 6px;
-}
-.print-template .print-body {
-    display: flex; flex-direction: column; gap: 0.8rem;
-}
-.print-template .print-data-row h2 {
-    font-size: 1.1rem; margin: 0 0 0.3rem 0; color: #333;
-}
-.print-template .print-data-row p {
-    font-size: 0.95rem; margin: 0; line-height: 1.4; color: #000;
-}
-.print-template .print-text-large {
-    font-size: 1.3rem; font-weight: bold; color: var(--primary-color);
-}
-.print-template .print-flex-row { display: flex; gap: 2rem; width: 100%; }
-.print-template .print-flex-col { flex: 1; }
-.print-template .print-trend-desc {
-    color: #555; font-style: italic;
-    margin-top: 0.2rem; font-size: 0.85rem;
-}
-.print-template .print-palette { display: flex; gap: 1rem; flex-wrap: wrap; }
-.print-template .print-color-swatch-wrapper {
-    display: flex; flex-direction: column; align-items: center; gap: 0.3rem;
-}
-.print-template .print-color-swatch {
-    width: 50px; height: 50px; border-radius: 50%; border: 1px solid #ccc;
-}
-.print-template .print-color-hex { font-size: 0.8rem; color: #666; }
-.print-template .print-clothes-list { margin: 0; padding-left: 1.5rem; }
-.print-template .print-clothes-list li { font-size: 0.95rem; margin-bottom: 0.3rem; color: #000; }
-
-.print-template .print-trend-container { display: flex; gap: 2rem; margin-top: 0.5rem; }
-.print-template .print-trend-season { flex: 1; }
-.print-template .print-trend-season h3 { font-size: 0.95rem; margin: 0 0 0.5rem 0; color: #444; border-bottom: 1px solid #eee; padding-bottom: 2px; }
-.print-template .print-trend-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.6rem; }
-.print-template .print-trend-item { display: flex; flex-direction: column; align-items: center; gap: 0.2rem; }
-.print-template .print-trend-swatch { width: 35px; height: 35px; border-radius: 6px; border: 1px solid #eee; }
-.print-template .print-trend-name { font-size: 0.75rem; text-align: center; color: #444; font-weight: 500; }
-.print-template .print-trend-stars { font-size: 0.7rem; color: #fbbf24; line-height: 1; margin-top: -2px; }
-
-.print-template .print-warning-box {
-    margin-top: 0.5rem; padding: 1rem;
-    border: 2px dashed #000; background-color: #f9f9f9; border-radius: 8px;
-}
-.print-template .print-footer {
-    margin-top: 2rem; padding-top: 1rem;
-    text-align: center; font-size: 1rem; color: #888; font-weight: bold;
+@page chromasense-report {
+    size: A4;
+    margin: 12mm;
 }
 
 @media print {
-    /* Hide the web app components */
-    .welcome-screen,
-    .left-sidebar,
-    .content-area,
-    .survey-modal-overlay,
-    .analysis-layout,
-    .sidebar {
+    html:has(body > .print-template),
+    body:has(> .print-template) {
+        color-scheme: light;
+        background: #fff !important;
+        color: #18202d;
+        margin: 0 !important;
+        padding: 0 !important;
+        min-height: 0 !important;
+        height: auto !important;
+        overflow: visible !important;
+    }
+
+    body:has(> .print-template) > :not(.print-template) {
         display: none !important;
     }
 
-    /* Force background color explicitly to white, kill gradient */
-    body, html, #root, .app-container, .main-layout {
-        background: white !important;
-        background-image: none !important;
-        color: black !important;
-        -webkit-print-color-adjust: exact;
-        print-color-adjust: exact;
-        margin: 0 !important;
-        padding: 0 !important;
-        height: auto !important;
-        min-height: 0 !important;
-        width: 100% !important;
-    }
-
-    /* Bring PrintTemplate back to the visible world */
     .print-template {
-        display: flex !important;
-        flex-direction: column;
-        width: 100%;
-        height: 100%;
-        max-height: 100vh;
-        color: black !important;
-        font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
-        padding: 0;
-        box-sizing: border-box;
+        display: block;
+        page: chromasense-report;
+        font: 10pt/1.35 Arial, sans-serif;
+        color: #18202d;
+        overflow-wrap: anywhere;
     }
 
-    .print-header {
+    .print-template .print-header {
         display: flex;
+        align-items: center;
         justify-content: space-between;
-        align-items: flex-start;
-        margin-bottom: 1rem;
-    }
-
-    .print-name-section {
-        flex: 1;
-        padding-top: 1rem;
-    }
-
-    .print-name {
-        font-size: 2rem;
-        font-weight: bold;
-        margin: 0 0 0.3rem 0;
-        color: #000;
-        text-transform: capitalize;
-    }
-
-    .print-divider {
-        height: 3px;
-        background-color: #000;
-        width: 100%;
-        max-width: 400px;
-    }
-
-    .print-photo-section {
-        margin-left: 2rem;
-    }
-
-    .print-photo {
-        width: 140px;
-        height: 175px;
-        object-fit: cover;
-        border: 2px solid #000;
-        border-radius: 6px;
-    }
-
-    .print-body {
-        display: flex;
-        flex-direction: column;
-        gap: 0.8rem;
-    }
-
-    .print-data-row {
-        page-break-inside: avoid;
+        gap: 8mm;
+        padding-bottom: 4mm;
+        margin-bottom: 5mm;
+        border-bottom: 1px solid #cfd6df;
         break-inside: avoid;
     }
 
-    .print-data-row h2 {
-        font-size: 1.1rem;
-        margin: 0 0 0.3rem 0;
-        color: #333;
-    }
-
-    .print-data-row p {
-        font-size: 0.95rem;
+    .print-template .print-name {
+        font: bold 23pt/1.15 Arial, sans-serif;
         margin: 0;
-        line-height: 1.4;
     }
 
-    .print-text-large {
-        font-size: 1.3rem !important;
+    .print-template .print-photo {
+        display: block;
+        width: 29mm;
+        height: 35mm;
+        object-fit: cover;
+        border-radius: 2mm;
+    }
+
+    .print-template .print-data-row {
+        margin-bottom: 4mm;
+        break-inside: avoid;
+    }
+
+    .print-template h2 {
+        font: bold 11pt/1.25 Arial, sans-serif;
+        margin: 0 0 1.5mm;
+    }
+
+    .print-template p {
+        margin: 0;
+    }
+
+    .print-template .print-text-large {
+        font-size: 15pt;
         font-weight: bold;
-        color: var(--primary-color) !important;
+        color: #243a57;
     }
 
-    .print-flex-row {
+    .print-template .print-palette {
         display: flex;
-        gap: 2rem;
-        width: 100%;
-    }
-
-    .print-flex-col {
-        flex: 1;
-    }
-
-    .print-trend-desc {
-        color: #555 !important;
-        font-style: italic;
-        margin-top: 0.2rem !important;
-        font-size: 0.85rem !important;
-    }
-
-    .print-palette {
-        display: flex;
-        gap: 1rem;
         flex-wrap: wrap;
+        gap: 4mm;
     }
 
-    .print-color-swatch-wrapper {
+    .print-template .print-color-swatch-wrapper,
+    .print-template .print-trend-item {
         display: flex;
         flex-direction: column;
         align-items: center;
-        gap: 0.3rem;
+        gap: 1mm;
+        text-align: center;
     }
 
-    .print-color-swatch {
-        width: 50px;
-        height: 50px;
+    .print-template .print-color-swatch,
+    .print-template .print-trend-swatch {
+        width: 10mm;
+        height: 10mm;
+        border: 1px solid #aeb6c0;
         border-radius: 50%;
-        border: 1px solid #ccc;
+        print-color-adjust: exact;
+        -webkit-print-color-adjust: exact;
     }
 
-    .print-color-hex {
-        font-size: 0.8rem;
-        color: #666;
+    .print-template .print-color-hex,
+    .print-template .print-trend-name {
+        font-size: 8pt;
+        color: #394657;
     }
 
-    .print-clothes-list {
-        margin: 0;
-        padding-left: 1.5rem;
-    }
-
-    .print-clothes-list li {
-        font-size: 0.95rem;
-        margin-bottom: 0.3rem;
-    }
-
-    .print-trend-container {
-        display: flex;
-        gap: 2rem;
-        margin-top: 0.5rem;
-    }
-
-    .print-trend-season {
-        flex: 1;
-    }
-
-    .print-trend-season h3 {
-        font-size: 0.95rem;
-        margin: 0 0 0.5rem 0;
-        color: #444;
-        border-bottom: 1px solid #eee;
-        padding-bottom: 2px;
-    }
-
-    .print-trend-grid {
+    .print-template .print-flex-row,
+    .print-template .print-trend-container {
         display: grid;
-        grid-template-columns: repeat(3, 1fr);
-        gap: 0.6rem;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 6mm;
     }
 
-    .print-trend-item {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        gap: 0.2rem;
+    .print-template .print-trend-season h3 {
+        font: bold 9pt/1.25 Arial, sans-serif;
+        margin: 0 0 2mm;
+        padding-bottom: 1mm;
+        border-bottom: 1px solid #dbe0e6;
     }
 
-    .print-trend-swatch {
-        width: 35px;
-        height: 35px;
-        border-radius: 6px;
-        border: 1px solid #eee;
+    .print-template .print-trend-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 2mm;
     }
 
-    .print-trend-name {
-        font-size: 0.75rem;
-        text-align: center;
-        color: #444;
-        font-weight: 500;
+    .print-template .print-trend-swatch {
+        width: 7mm;
+        height: 7mm;
+        border-radius: 1mm;
     }
 
-    .print-trend-stars {
-        font-size: 0.7rem;
-        color: #fbbf24;
+    .print-template .print-trend-stars {
+        font-size: 8pt;
+        color: #795200;
         line-height: 1;
-        margin-top: -2px;
     }
 
-    .print-warning-box {
-        margin-top: 0.5rem;
-        padding: 1rem;
-        border: 2px dashed #000;
-        background-color: #f9f9f9 !important;
-        border-radius: 8px;
+    .print-template .print-trend-desc {
+        margin-top: 1mm;
+        font-style: italic;
+        color: #394657;
     }
 
-    .print-footer {
-        margin-top: auto;
-        padding-top: 1rem;
+    .print-template .print-clothes-list {
+        margin: 0;
+        padding-left: 5mm;
+    }
+
+    .print-template .print-clothes-list li + li {
+        margin-top: 1mm;
+    }
+
+    .print-template .print-warning-box {
+        padding: 3mm;
+        border: 1px solid #cfd6df;
+        border-radius: 2mm;
+    }
+
+    .print-template .print-footer {
         text-align: center;
-        font-size: 1rem;
-        color: #888;
-        font-weight: bold;
+        font-size: 8pt;
+        color: #394657;
+        break-inside: avoid;
     }
 }

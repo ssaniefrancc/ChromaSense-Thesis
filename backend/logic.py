@@ -1,6 +1,5 @@
 import cv2
 import numpy as np
-from sklearn.cluster import KMeans
 import mediapipe as mp
 from mediapipe.tasks import python
 from mediapipe.tasks.python import vision
@@ -9,13 +8,13 @@ import tempfile
 import stone
 import json
 import os
-import google.generativeai as genai
+from google import genai
+from google.genai import types
 from dotenv import load_dotenv
 
 load_dotenv()
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")
-if GEMINI_API_KEY:
-    genai.configure(api_key=GEMINI_API_KEY)
+GEMINI_CLIENT = genai.Client(api_key=GEMINI_API_KEY) if GEMINI_API_KEY else None
 
 class ColorAnalyzer:
     def __init__(self):
@@ -38,15 +37,23 @@ class ColorAnalyzer:
         # Mantener Face Detection rápido para el endpoint ligero
         self.face_cascade = cv2.CascadeClassifier(cv2.data.haarcascades + 'haarcascade_frontalface_default.xml')
 
-    def extract_dominant_color(self, image, k=1):
-        """Extrae el color dominante usando K-Means"""
+    def extract_dominant_color(self, image):
+        """Estima el color representativo de un parche con una mediana robusta."""
+        if image is None or image.size == 0:
+            return None
+
         pixels = image.reshape(-1, 3)
         if len(pixels) == 0:
-            return np.array([0, 0, 0])
-        kmeans = KMeans(n_clusters=k, n_init=10)
-        kmeans.fit(pixels)
-        dominant_color = kmeans.cluster_centers_[0]
-        return dominant_color.astype(int)
+            return None
+
+        # Recorta extremos de luminancia para reducir el efecto de reflejos y sombras.
+        luminance = cv2.cvtColor(image, cv2.COLOR_BGR2GRAY).reshape(-1)
+        low, high = np.percentile(luminance, [10, 90])
+        usable = pixels[(luminance >= low) & (luminance <= high)]
+        if len(usable) == 0:
+            usable = pixels
+
+        return np.median(usable, axis=0).astype(np.uint8)
 
     def get_color_name_and_hex(self, bgr_color):
         """Convierte BGR a Hex"""
@@ -56,72 +63,63 @@ class ColorAnalyzer:
 
     def determine_season(self, skin_color, eye_color, hair_color):
         """
-        Determina la sub-estación profesional (Sistema de 12 Estaciones).
+        Sugiere una sub-estación mediante una heurística de cuatro dimensiones.
+        No es un diagnóstico ni una medición calibrada de colorimetría.
         """
-        skin_hsv = cv2.cvtColor(np.uint8([[skin_color]]), cv2.COLOR_BGR2HSV)[0][0]
-        eye_hsv = cv2.cvtColor(np.uint8([[eye_color]]), cv2.COLOR_BGR2HSV)[0][0]
-        hair_hsv = cv2.cvtColor(np.uint8([[hair_color]]), cv2.COLOR_BGR2HSV)[0][0]
+        def lab_features(color):
+            bgr = np.asarray(color, dtype=np.float32).reshape(1, 1, 3) / 255.0
+            lab = cv2.cvtColor(bgr, cv2.COLOR_BGR2LAB)[0][0]
+            lightness, a_axis, b_axis = (float(value) for value in lab)
+            chroma = float(np.hypot(a_axis, b_axis))
+            return lightness, a_axis, b_axis, chroma
 
-        skin_hue = skin_hsv[0]
-        skin_sat = skin_hsv[1]
-        skin_val = int(skin_hsv[2])
-        hair_val = int(hair_hsv[2])
-        eye_val = int(eye_hsv[2])
+        skin_l, skin_a, skin_b, skin_chroma = lab_features(skin_color)
+        eye_chroma = lab_features(eye_color)[3] if eye_color is not None else None
+        hair_l, hair_a, hair_b, hair_chroma = lab_features(hair_color)
 
-        # Mejorar la detección de temperatura (cálido vs frío)
-        # Hues menores a 11 suelen ser rosados/rojizos (Fríos)
-        # Hues entre 11 y 22 suelen ser durazno/dorado (Cálidos)
-        # Hues mayores a 22 suelen ser olivo/amarillento. El olivo a menudo se comporta como frío (Invierno) 
-        # en colorimetría, pero el amarillo puro es cálido. 
-        # Usaremos H entre 11 y 22 como cálido puro, y consideraremos la saturación.
-        is_warm_skin = (11 <= skin_hue <= 22)
-        
-        # Si la saturación es muy baja (piel cetrina/grisácea), suele ser fría (Verano/Invierno Suave)
-        if skin_sat < 40:
-            is_warm_skin = False
+        # El ángulo a*b* da una pista de matiz, pero cambia con la iluminación y
+        # el balance de blancos; por eso se usa como señal débil, no como verdad.
+        skin_hue_angle = float(np.degrees(np.arctan2(skin_b, skin_a)))
+        warmth = float(np.clip((skin_hue_angle - 52.0) / 15.0, -1.0, 1.0))
+        contrast = abs(skin_l - hair_l)
+        overall_lightness = (0.65 * skin_l) + (0.35 * hair_l)
+        chroma_values = [(skin_chroma, 0.55), (hair_chroma, 0.25)]
+        if eye_chroma is not None:
+            chroma_values.append((eye_chroma, 0.20))
+        weight_sum = sum(weight for _, weight in chroma_values)
+        overall_chroma = sum(value * weight for value, weight in chroma_values) / weight_sum
 
-        # Contrastes (principalmente piel vs cabello)
-        contrast = abs(skin_val - hair_val)
-        
-        # Luminosidad general (promedio de piel y cabello)
-        overall_lightness = (skin_val + hair_val) / 2
+        # Arquetipos orientativos: los valores representan perfiles relativos.
+        # Una puntuación por distancia evita que una sola condición domine todo
+        # el árbol y permite mostrar las dimensiones realmente medidas.
+        archetypes = {
+            "Primavera Clara":       (0.45, 72, 22, 30),
+            "Primavera Verdadera":   (0.55, 60, 30, 42),
+            "Primavera Brillante":   (0.45, 57, 42, 52),
+            "Verano Claro":          (-0.45, 73, 20, 24),
+            "Verano Verdadero":      (-0.55, 60, 25, 22),
+            "Verano Suave":          (-0.35, 55, 16, 15),
+            "Otoño Suave":            (0.40, 53, 17, 18),
+            "Otoño Verdadero":        (0.55, 48, 28, 30),
+            "Otoño Profundo":         (0.40, 38, 38, 32),
+            "Invierno Profundo":      (-0.45, 38, 42, 38),
+            "Invierno Verdadero":     (-0.60, 52, 40, 42),
+            "Invierno Brillante":     (-0.45, 58, 43, 52),
+        }
 
-        # Decision Tree Profesional de 12 Estaciones
-        if contrast > 85:
-            # Personas con alto contraste (Inviernos y Primaveras Brillantes / Otoños Profundos)
-            if is_warm_skin:
-                if overall_lightness < 110:
-                    season = "Otoño Profundo" # Contraste alto pero oscuros en general
-                else:
-                    season = "Primavera Brillante" if contrast > 115 else "Primavera Verdadera"
-            else:
-                if overall_lightness < 100:
-                    season = "Invierno Profundo"
-                else:
-                    season = "Invierno Brillante" if contrast > 115 else "Invierno Verdadero"
-        elif contrast < 45:
-            # Personas con bajo contraste (Veranos, Primaveras Claras, Otoños Suaves)
-            if overall_lightness > 160:
-                # Predominancia de luz absoluta
-                season = "Primavera Clara" if is_warm_skin else "Verano Claro"
-            elif overall_lightness < 100:
-                # Predominancia de oscuridad/profundidad absoluta
-                season = "Otoño Profundo" if is_warm_skin else "Invierno Profundo"
-            else:
-                # Tonos medios o suaves
-                season = "Otoño Suave" if is_warm_skin else "Verano Suave"
-        else:
-            # Contraste Medio (45 - 85)
-            if is_warm_skin:
-                if overall_lightness > 140:
-                    season = "Primavera Verdadera"
-                else:
-                    season = "Otoño Verdadero"
-            else:
-                if overall_lightness > 140:
-                    season = "Verano Verdadero"
-                else:
-                    season = "Invierno Verdadero"
+        # Cada dimensión se normaliza antes de combinarla para que L* no gane
+        # solo por tener un rango numérico mayor.
+        weights = (0.25, 0.25, 0.25, 0.25)
+        observations = (warmth, overall_lightness, contrast, overall_chroma)
+        scales = (0.75, 25.0, 25.0, 25.0)
+        distances = {
+            name: float(np.sqrt(sum(
+                weight * ((observed - target) / scale) ** 2
+                for weight, observed, target, scale in zip(weights, observations, targets, scales)
+            )))
+            for name, targets in archetypes.items()
+        }
+        season = min(distances, key=distances.get)
 
         TENDENCIAS = {
             "Primavera Clara": {
@@ -201,35 +199,19 @@ class ColorAnalyzer:
         info = TENDENCIAS[season]
         color_warning = info["color_warning"]
 
-        # ─── Cálculo de confianza del árbol de decisiones (componente 2) ───
-        # Factor A: margen del Hue respecto al rango cálido (11-22)
-        hue_half_range = 5.5  # (22-11)/2
-        if is_warm_skin:
-            hue_margin = float(np.clip(min(skin_hue - 11, 22 - skin_hue) / hue_half_range, 0.0, 1.0))
-        else:
-            dist_from_warm = min(abs(int(skin_hue) - 11), abs(int(skin_hue) - 22))
-            hue_margin = float(np.clip(dist_from_warm / hue_half_range, 0.0, 1.0))
+        # Escalas visuales para el frontend, no porcentajes de confianza.
+        profile = {
+            "temperature_index": round(float(np.clip(50 + warmth * 50, 0, 100)), 1),
+            "lightness_index": round(float(np.clip(overall_lightness, 0, 100)), 1),
+            "contrast_index": round(float(np.clip(contrast / 60 * 100, 0, 100)), 1),
+            "chroma_index": round(float(np.clip(overall_chroma / 60 * 100, 0, 100)), 1),
+            "skin_lab_hue_angle": round(skin_hue_angle, 1),
+            "lightness_lab": round(overall_lightness, 1),
+            "contrast_lab": round(contrast, 1),
+            "chroma_lab": round(overall_chroma, 1),
+        }
 
-        # Factor B: margen del contraste respecto a sus umbrales (45 y 85)
-        if contrast > 85:
-            contrast_margin = float(np.clip((contrast - 85) / 100.0, 0.0, 1.0))
-        elif contrast < 45:
-            contrast_margin = float(np.clip((45 - contrast) / 45.0, 0.0, 1.0))
-        else:  # zona media: distancia al borde más cercano
-            contrast_margin = float(np.clip(min(contrast - 45, 85 - contrast) / 20.0, 0.0, 1.0))
-
-        # Factor C: margen de la luminosidad general respecto a sus umbrales
-        if overall_lightness > 160:
-            lightness_margin = float(np.clip((overall_lightness - 160) / 95.0, 0.0, 1.0))
-        elif overall_lightness < 100:
-            lightness_margin = float(np.clip((100 - overall_lightness) / 100.0, 0.0, 1.0))
-        else:
-            lightness_margin = float(np.clip(abs(overall_lightness - 140) / 40.0, 0.0, 1.0))
-
-        threshold_score = (hue_margin * 0.40) + (contrast_margin * 0.40) + (lightness_margin * 0.20)
-        threshold_score = float(np.clip(threshold_score, 0.0, 1.0))
-
-        return season, info["palette"], info["clothes"], info["style"], info["trend"], info["trend_desc"], color_warning, threshold_score
+        return season, info["palette"], info["clothes"], info["style"], info["trend"], info["trend_desc"], color_warning, profile
 
     def generate_ai_fashion_advice(self, season, skin_tone_label, skin_hex, hair_hex, eye_hex, fav_color=None, fav_style=None):
         """Genera recomendaciones únicas usando Gemini"""
@@ -273,10 +255,12 @@ class ColorAnalyzer:
         }}
         """
         try:
-            model = genai.GenerativeModel("gemini-2.0-flash")
-            response = model.generate_content(
-                prompt,
-                generation_config={"response_mime_type": "application/json"}
+            response = GEMINI_CLIENT.models.generate_content(
+                model="gemini-3.6-flash",
+                contents=prompt,
+                config=types.GenerateContentConfig(
+                    response_mime_type="application/json"
+                ),
             )
             return json.loads(response.text)
         except Exception as e:
@@ -285,12 +269,16 @@ class ColorAnalyzer:
 
     def get_roi_color(self, image, pt, size, h, w):
         """Extrae el color de un ROI seguro alrededor de un punto"""
+        if pt is None:
+            return None
         x, y = pt
+        if x < 0 or x >= w or y < 0 or y >= h:
+            return None
         y1, y2 = max(0, y - size), min(h, y + size)
         x1, x2 = max(0, x - size), min(w, x + size)
         roi = image[y1:y2, x1:x2]
-        if roi.size == 0: 
-            return np.array([0, 0, 0])
+        if roi.size == 0:
+            return None
         return self.extract_dominant_color(roi)
 
     def analyze(self, image_stream, user_prefs=None):
@@ -335,13 +323,22 @@ class ColorAnalyzer:
         landmarks = detection_result.face_landmarks[0]
 
         def get_pt(idx):
-            if idx >= len(landmarks): return (0, 0)
-            return int(landmarks[idx].x * w), int(landmarks[idx].y * h)
+            if idx >= len(landmarks):
+                return None
+            landmark = landmarks[idx]
+            if not np.isfinite(landmark.x) or not np.isfinite(landmark.y):
+                return None
+            x, y = int(landmark.x * w), int(landmark.y * h)
+            if x < 0 or x >= w or y < 0 or y >= h:
+                return None
+            return x, y
 
         # Calculamos una escala de referencia basada en el tamaño real del rostro detectado
         # Usamos la distancia entre el mentón (152) y la frente (10)
         p10 = get_pt(10)
         p152 = get_pt(152)
+        if p10 is None or p152 is None:
+            return {"error": "No se pudo ubicar la frente y el mentón. Prueba con una foto frontal y el rostro completo."}
         face_height = max(1, abs(p152[1] - p10[1]))
 
         try:
@@ -350,10 +347,14 @@ class ColorAnalyzer:
                 skin_color = skin_color_stone
             else:
                 # Opcional fallback de MediaPipe si stone falló
-                skin_color1 = self.get_roi_color(image, get_pt(50), 10, h, w)
-                skin_color2 = self.get_roi_color(image, get_pt(280), 10, h, w)
-                skin_color_front = self.get_roi_color(image, get_pt(151), 10, h, w)
-                skin_color = ((skin_color1 + skin_color2 + skin_color_front) / 3).astype(int)
+                skin_samples = [
+                    self.get_roi_color(image, get_pt(idx), 10, h, w)
+                    for idx in (50, 280, 151)
+                ]
+                skin_samples = [sample for sample in skin_samples if sample is not None]
+                if not skin_samples:
+                    return {"error": "No se pudo obtener una muestra válida de piel. Prueba con mejor iluminación."}
+                skin_color = np.median(skin_samples, axis=0).astype(int)
 
             # Ojos: Extraer iris evitando la pupila central
             try:
@@ -370,22 +371,16 @@ class ColorAnalyzer:
                         color = self.get_roi_color(image, sample_pt, 2, h, w)
                         
                         # Filtro: Ignorar muestras demasiado oscuras (pupila/sombras) o brillantes (reflejos)
-                        if 30 < np.mean(color) < 225:
+                        if color is not None and 30 < np.mean(color) < 225:
                             eye_samples.append(color)
                 
                 if eye_samples:
                     eyes_color = np.median(eye_samples, axis=0).astype(int)
                 else:
-                    # Fallback si no hay detección precisa: promediar zona central del ojo
-                    p159 = get_pt(159)
-                    p145 = get_pt(145)
-                    p386 = get_pt(386)
-                    p374 = get_pt(374)
-                    c_l = ((p159[0]+p145[0])//2, (p159[1]+p145[1])//2)
-                    c_r = ((p386[0]+p374[0])//2, (p386[1]+p374[1])//2)
-                    eyes_color = ((self.get_roi_color(image, c_l, 4, h, w) + self.get_roi_color(image, c_r, 4, h, w)) / 2).astype(int)
-            except:
-                eyes_color = np.array([40, 30, 20]) # Marrón oscuro de seguridad
+                    # No usar la esclerótica o la piel del párpado como sustituto del iris.
+                    eyes_color = None
+            except Exception:
+                eyes_color = None
 
             # Cabello: Muestrear múltiples puntos por encima de la frente para evitar sombras o piel
             # Landmark 10 es el centro, 109 izquierda, 338 derecha (frente superior)
@@ -394,12 +389,14 @@ class ColorAnalyzer:
             
             for idx in hair_candidates:
                 base_pt = get_pt(idx)
+                if base_pt is None:
+                    continue
                 # Subimos un 15% del tamaño del rostro para entrar en el cabello
                 sample_pt = (base_pt[0], max(0, base_pt[1] - int(face_height * 0.15)))
                 color = self.get_roi_color(image, sample_pt, 10, h, w)
                 
                 # Ignorar si es demasiado oscuro (posible fondo) o demasiado claro (brillo extremo)
-                if 15 < np.mean(color) < 245:
+                if color is not None and 15 < np.mean(color) < 245:
                     hair_samples.append(color)
             
             if hair_samples:
@@ -409,24 +406,13 @@ class ColorAnalyzer:
                 # Fallback al punto central original si los filtros fallan
                 hair_pt = (p10[0], max(0, p10[1] - int(face_height * 0.10)))
                 hair_color = self.get_roi_color(image, hair_pt, 12, h, w)
+                if hair_color is None:
+                    return {"error": "No se pudo obtener una muestra válida del cabello. Usa una foto frontal donde se vea el cabello."}
 
         except Exception as e:
             return {"error": f"Error al extraer colores precisos: {str(e)}"}
 
-        # ─── Componente 1: Dispersión de muestras de cabello (50% del score final) ───
-        # Std dev baja = muestras consistentes = alta confianza
-        if len(hair_samples) >= 2:
-            hair_std = float(np.mean(np.std(hair_samples, axis=0)))  # std promedio en BGR
-            dispersion_score = float(np.clip(1.0 - (hair_std / 60.0), 0.0, 1.0))
-        else:
-            dispersion_score = 0.5  # solo 1 muestra: confianza media
-
-        # ─── Componente 3: Calidad de landmarks (15% del score final) ───
-        # MediaPipe detecta hasta 478 puntos; más puntos = rostro más visible
-        MEDIAPIPE_MAX_LANDMARKS = 478
-        landmark_score = float(np.clip(len(landmarks) / MEDIAPIPE_MAX_LANDMARKS, 0.0, 1.0))
-
-        season, palette, clothes, style, trend, trend_desc, color_warning, threshold_score = self.determine_season(skin_color, eyes_color, hair_color)
+        season, palette, clothes, style, trend, trend_desc, color_warning, chromatic_profile = self.determine_season(skin_color, eyes_color, hair_color)
 
         user_prefs = user_prefs or {}
         fav_color_raw = user_prefs.get('favoriteColor')
@@ -441,7 +427,7 @@ class ColorAnalyzer:
             skin_tone_label=skin_tone_label,
             skin_hex=self.get_color_name_and_hex(skin_color),
             hair_hex=self.get_color_name_and_hex(hair_color),
-            eye_hex=self.get_color_name_and_hex(eyes_color),
+            eye_hex=self.get_color_name_and_hex(eyes_color) if eyes_color is not None else "No detectado con suficiente claridad",
             fav_color=fav_color,
             fav_style=fav_style
         )
@@ -454,27 +440,20 @@ class ColorAnalyzer:
             if "color_warning" in ai_advice:
                 color_warning = ai_advice["color_warning"]
 
-        # ─── Score final de confianza ponderado ───
-        # 50% dispersión de muestras + 35% distancia al umbral + 15% calidad landmarks
-        confidence = round(
-            (dispersion_score * 0.50) +
-            (threshold_score  * 0.35) +
-            (landmark_score   * 0.15),
-            4
-        )
-
         return {
             "success": True,
             "prediction": {
                 "season": season,
-                "confidence": confidence,
+                "confidence": None,
+                "confidence_calibrated": False,
+                "chromatic_profile": chromatic_profile,
                 "palette": palette,
                 "clothes": clothes,
                 "detected_colors": {
                     "skin": self.get_color_name_and_hex(skin_color),
                     "skin_tone_label": skin_tone_label,
                     "hair": self.get_color_name_and_hex(hair_color),
-                    "eyes": self.get_color_name_and_hex(eyes_color)
+                    "eyes": self.get_color_name_and_hex(eyes_color) if eyes_color is not None else None
                 },
                 "fashion": {
                     "style": style,

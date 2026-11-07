@@ -1,0 +1,4 @@
+# Solo para ejecutar la implementación anterior de Streamlit, fuera del arranque principal.
+-r requirements.txt
+streamlit
+plotly

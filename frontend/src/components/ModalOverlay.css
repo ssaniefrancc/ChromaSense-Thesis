@@ -1,0 +1,65 @@
+/* The overlay always uses the viewport; only the dialog content can scroll. */
+.modal-overlay.privacy-overlay,
+.modal-overlay.survey-modal-overlay {
+    position:fixed;
+    inset:0;
+    width:100%;
+    height:100%;
+    height:100dvh;
+    z-index:11000;
+    display:grid;
+    grid-template-columns:minmax(0,1fr);
+    place-items:center;
+    padding:24px;
+    overflow:hidden;
+    background:rgba(2,4,12,.76);
+    backdrop-filter:blur(10px);
+    -webkit-backdrop-filter:blur(10px);
+    animation:modalBackdropIn .18s ease-out;
+}
+.modal-overlay > .privacy-modal,
+.modal-overlay > .survey-modal {
+    position:relative;
+    width:100%;
+    min-width:0;
+    max-height:calc(100vh - 48px);
+    max-height:calc(100dvh - 48px);
+    margin:0;
+    overflow-y:auto;
+    overflow-x:hidden;
+    overscroll-behavior:contain;
+    scrollbar-width:thin;
+    scrollbar-color:rgba(186,215,247,.24) transparent;
+    overflow-wrap:anywhere;
+    outline:none;
+}
+.modal-overlay > .privacy-modal{max-width:600px;padding:32px}
+.modal-overlay > .survey-modal{max-width:520px;padding:32px}
+.modal-overlay .grid-options{grid-template-columns:repeat(2,minmax(0,1fr))}
+.modal-overlay .grid-btn{min-width:0;white-space:normal;line-height:1.5}
+.modal-overlay .privacy-header h2{padding-inline:24px;font-size:26px;line-height:1.25}
+.modal-overlay .privacy-header{margin-bottom:24px}
+.modal-overlay .privacy-intro{font-size:14px;line-height:1.7}
+.modal-overlay .privacy-content{margin-bottom:24px}
+.modal-overlay .privacy-list-text{font-size:13px}
+.modal-overlay .privacy-list-icon{flex-shrink:0}
+.modal-overlay .privacy-consent{margin-top:24px;font-size:12px;line-height:1.7}
+.modal-overlay .privacy-actions{gap:12px}
+.modal-overlay .privacy-actions button{min-width:0;max-width:none;font-size:12px;padding:12px 16px}
+.modal-overlay .survey-title{margin:0 0 16px;line-height:1.25}
+.modal-overlay .survey-subtitle{margin:0 0 16px;font-style:normal}
+.modal-overlay .survey-progress{margin-bottom:24px}
+@keyframes modalBackdropIn{from{opacity:0}to{opacity:1}}
+@media(max-width:600px){
+    .modal-overlay.privacy-overlay,.modal-overlay.survey-modal-overlay{padding:16px}
+    .modal-overlay > .privacy-modal,.modal-overlay > .survey-modal{max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);padding:24px 20px}
+    .modal-overlay .privacy-header h2{font-size:23px}
+    .modal-overlay .privacy-actions{flex-direction:column-reverse}
+    .modal-overlay .privacy-actions button{width:100%}
+    .modal-overlay .survey-title{font-size:24px}
+}
+@media(max-height:600px){
+    .modal-overlay .privacy-header{margin-bottom:16px}
+    .modal-overlay .privacy-icon{width:32px;height:32px;margin-bottom:12px}
+}
+@media print{.modal-overlay{display:none!important}}

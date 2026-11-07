@@ -13,7 +13,6 @@ export const PrintTemplate = ({ userName, image, recommendation }) => {
             <div className="print-header">
                 <div className="print-name-section">
                     <h1 className="print-name">{userName || 'Usuario Analizado'}</h1>
-                    <div className="print-divider"></div>
                 </div>
                 <div className="print-photo-section">
                     {image && <img src={image} alt="Perfil" className="print-photo" />}

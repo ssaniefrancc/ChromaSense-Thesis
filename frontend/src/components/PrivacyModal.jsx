@@ -1,17 +1,18 @@
 import React from 'react';
 import { Shield, Check, X } from 'lucide-react';
 import './PrivacyModal.css';
+import { ModalOverlay } from './ModalOverlay';
 
 export function PrivacyModal({ onAccept, onDecline }) {
     return (
-        <div className="privacy-overlay fade-in">
-            <div className="privacy-modal scale-in">
-                <button className="btn-close-privacy" onClick={onDecline}>
+        <ModalOverlay className="privacy-overlay" onDismiss={onDecline}>
+            <div className="privacy-modal scale-in" role="dialog" aria-modal="true" aria-labelledby="privacy-title" tabIndex={-1}>
+                <button className="btn-close-privacy" aria-label="Cerrar aviso de privacidad" onClick={onDecline}>
                     <X size={24} />
                 </button>
                 <div className="privacy-header">
                     <Shield size={48} className="privacy-icon" />
-                    <h2>Privacidad y Condiciones de Uso</h2>
+                    <h2 id="privacy-title">Privacidad y Condiciones de Uso</h2>
                 </div>
                 
                 <div className="privacy-content">
@@ -55,6 +56,6 @@ export function PrivacyModal({ onAccept, onDecline }) {
                     </button>
                 </div>
             </div>
-        </div>
+        </ModalOverlay>
     );
 }

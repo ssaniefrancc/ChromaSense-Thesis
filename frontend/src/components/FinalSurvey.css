@@ -54,3 +54,21 @@
     outline: none;
     box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary-color) 30%, transparent);
 }
+
+.survey-modal .rating-stars .star-btn {
+    font-size: clamp(1.5rem, 7vw, 2.5rem);
+    color: #a4a8b5;
+}
+
+.survey-modal .rating-stars .star-btn.active {
+    color: #f59e0b;
+}
+
+.survey-modal .rating-stars .star-btn:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 3px;
+}
+
+.final-survey-actions {
+    flex-wrap: wrap;
+}

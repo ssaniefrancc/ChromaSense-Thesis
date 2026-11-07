@@ -8,6 +8,7 @@ psycopg2-binary
 python-dotenv
 mediapipe
 skin-tone-classifier
-google-generativeai
+google-genai
 Flask-SQLAlchemy
-xhtml2pdf
+SQLAlchemy<2.1
+xhtml2pdf

@@ -1,4 +1,12 @@
+import os
+from pathlib import Path
+
+from dotenv import load_dotenv
 from sqlalchemy import create_engine, text
+
+load_dotenv(Path(__file__).resolve().parent / 'backend' / '.env')
+if os.getenv('NORMALIZED_WEB_STORAGE') == '1':
+    raise SystemExit('La renumeración se deshabilitó para preservar los identificadores históricos.')
 
 engine = create_engine('postgresql://postgres:admin@localhost:5432/colorimetria')
 with engine.connect() as con:

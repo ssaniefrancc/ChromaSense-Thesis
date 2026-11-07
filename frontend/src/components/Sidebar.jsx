@@ -1,6 +1,6 @@
 import { Sparkles, Upload, Camera, HelpCircle } from 'lucide-react'
 
-export function Sidebar({ inputMode, onModeChange, hasRecommendation, tutorialFinished, onShowVideo }) {
+export function Sidebar({ inputMode, onModeChange, hasRecommendation, tutorialFinished, onShowTutorial }) {
     return (
         <aside className="left-sidebar slide-in-left">
             <div className="sidebar-logo">
@@ -10,9 +10,9 @@ export function Sidebar({ inputMode, onModeChange, hasRecommendation, tutorialFi
                 </div>
                 
                 {tutorialFinished && (
-                    <div className="mobile-tutorial-icon" onClick={onShowVideo} title="Ver Tutorial">
+                    <button type="button" className="mobile-tutorial-icon" onClick={onShowTutorial} title="Ver Tutorial" aria-label="Ver tutorial">
                         <HelpCircle size={22} />
-                    </div>
+                    </button>
                 )}
             </div>
 
@@ -41,24 +41,9 @@ export function Sidebar({ inputMode, onModeChange, hasRecommendation, tutorialFi
                 </div>
 
                 {tutorialFinished && (
-                    <div className="sidebar-tutorial-hover-container" onClick={onShowVideo}>
-                        <div className="tutorial-hover-icon">
-                            <HelpCircle size={20} />
-                            <span>Ver Tutorial</span>
-                        </div>
-                        <div className="tutorial-hover-video-popup">
-                            <video
-                                autoPlay
-                                loop
-                                muted
-                                playsInline
-                                className="hover-video-element"
-                            >
-                                <source src="/videos/tutorial.mp4" type="video/mp4" />
-                            </video>
-                            <div className="tutorial-hover-text">¿Necesitas ayuda?</div>
-                        </div>
-                    </div>
+                    <button type="button" className="sidebar-tutorial-hover-container tutorial-help" onClick={onShowTutorial}>
+                        <span className="tutorial-hover-icon"><HelpCircle size={20} /><span>Ver Tutorial</span></span>
+                    </button>
                 )}
             </div>
         </aside>

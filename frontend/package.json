@@ -6,20 +6,27 @@
     "scripts": {
         "dev": "vite --host",
         "build": "vite build",
-        "preview": "vite preview"
+        "preview": "vite preview",
+        "test:analytics": "node --test src/analytics/utils.test.js",
+        "test:e2e": "playwright test",
+        "format:analytics": "prettier --write \"src/analytics/**/*.{js,jsx,css}\" \"tests/**/*.{js,mjs}\" playwright.config.js",
+        "format:analytics:check": "prettier --check \"src/analytics/**/*.{js,jsx,css}\" \"tests/**/*.{js,mjs}\" playwright.config.js"
     },
     "dependencies": {
         "framer-motion": "^12.38.0",
         "html2pdf.js": "^0.14.0",
         "lucide-react": "^0.300.0",
+        "plotly.js-dist-min": "^4.2.0",
         "react": "^18.2.0",
         "react-dom": "^18.2.0"
     },
     "devDependencies": {
+        "@playwright/test": "^1.64.1",
         "@types/react": "^18.2.43",
         "@types/react-dom": "^18.2.17",
         "@vitejs/plugin-basic-ssl": "^2.3.0",
         "@vitejs/plugin-react": "^4.2.1",
-        "vite": "^5.0.0"
+        "prettier": "^3.9.10",
+        "vite": "^6.0.0"
     }
 }

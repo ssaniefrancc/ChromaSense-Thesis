@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import './InitialSurvey.css';
+import { ModalOverlay } from './ModalOverlay';
 
 export const InitialSurvey = ({ onComplete, onSkip }) => {
     const [step, setStep] = useState(0);
@@ -169,9 +170,9 @@ export const InitialSurvey = ({ onComplete, onSkip }) => {
     };
 
     return (
-        <div className="survey-modal-overlay">
-            <div className="survey-modal">
-                <h2 className="survey-title">{currentQuestion.title}</h2>
+        <ModalOverlay className="survey-modal-overlay">
+            <div className="survey-modal" role="dialog" aria-modal="true" aria-labelledby="initial-survey-title" tabIndex={-1}>
+                <h2 id="initial-survey-title" className="survey-title">{currentQuestion.title}</h2>
                 {currentQuestion.subtitle && (
                     <p className="survey-subtitle">{currentQuestion.subtitle}</p>
                 )}
@@ -228,6 +229,6 @@ export const InitialSurvey = ({ onComplete, onSkip }) => {
                 </div>
 
             </div>
-        </div>
+        </ModalOverlay>
     );
 };

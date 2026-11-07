@@ -62,10 +62,18 @@ backend/uploads/
 backend/face_landmarker.task
 
 # Streamlit
-.streamlit/
+.streamlit/*
+!.streamlit/config.toml
 
 # Temporary and Compressed files
 *.rar
 *.zip
 *.7z
 *.log
+
+# Dashboard test scratch files
+backend/.test-tmp/
+
+# Browser test artifacts
+frontend/test-results/
+frontend/playwright-report/

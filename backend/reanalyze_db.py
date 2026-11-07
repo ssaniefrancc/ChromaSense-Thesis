@@ -1,18 +1,22 @@
 import os
-import cv2
-import numpy as np
 import io
 from app import app
 from database import db
 from models import AnalysisSession
 from logic import ColorAnalyzer
+from web_storage import reanalysis_targets, update_analysis
 
 def reanalyze_all():
     print("Iniciando reanálisis de todas las sesiones de la base de datos...")
     analyzer = ColorAnalyzer()
 
     with app.app_context():
-        sessions = AnalysisSession.query.filter(AnalysisSession.photo_filepath.isnot(None)).all()
+        normalized = app.config["NORMALIZED_WEB_STORAGE"]
+        if normalized:
+            sessions = reanalysis_targets()
+            db.session.rollback()
+        else:
+            sessions = AnalysisSession.query.filter(AnalysisSession.photo_filepath.isnot(None)).all()
         total = len(sessions)
         updated = 0
         
@@ -53,20 +57,24 @@ def reanalyze_all():
                     old_season = session.detected_season
                     new_season = prediction.get('season')
                     
-                    session.detected_season = new_season
-                    session.color_palette = {
-                        "seasonal": prediction.get('palette'),
-                        "detected": prediction.get('detected_colors')
-                    }
-                    
                     fashion_info = prediction.get('fashion', {})
                     ai_text = f"Estilo: {fashion_info.get('style')} | Prendas: {', '.join(prediction.get('clothes', []))} | Consejo: {fashion_info.get('color_warning')}"
-                    session.ai_recommendations = ai_text
-                    
-                    db.session.commit()
+                    if normalized:
+                        if not update_analysis(session, prediction, ai_text):
+                            print("  -> La sesión cambió durante el reanálisis. Se omitió.")
+                            continue
+                    else:
+                        session.detected_season = new_season
+                        session.color_palette = {
+                            "seasonal": prediction.get('palette'),
+                            "detected": prediction.get('detected_colors'),
+                        }
+                        session.ai_recommendations = ai_text
+                        db.session.commit()
                     updated += 1
                     print(f"  -> ÉXITO: {old_season} -> {new_season}")
             except Exception as e:
+                db.session.rollback()
                 print(f"  -> Error inesperado: {str(e)}")
                 
         print(f"Reanálisis completado. Se actualizaron {updated} sesiones.")

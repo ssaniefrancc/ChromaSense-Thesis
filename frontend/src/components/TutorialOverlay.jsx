@@ -1,136 +1,99 @@
-import React, { useEffect, useState } from 'react';
-import './TutorialOverlay.css';
-import { Camera } from 'lucide-react';
+import { useEffect, useLayoutEffect, useRef, useState, useId } from 'react'
+import { createPortal } from 'react-dom'
+import { Camera, Palette, Shirt, X, ArrowRight, ArrowLeft } from 'lucide-react'
+import './TutorialOverlay.css'
+import { placeTutorial } from '../utils/tutorialPosition'
 
-export function TutorialOverlay({ targetId, text, onClose }) {
-    const [rect, setRect] = useState(null);
-    const [windowSize, setWindowSize] = useState({ w: window.innerWidth, h: window.innerHeight });
+const captureSteps = [
+    { target: 'sidebar-toggle-group', icon: Camera, title: 'Elige cómo comenzar', text: 'Selecciona «Subir Imagen» o «Usar Cámara» en este menú. Puedes cambiar de método antes de recibir tu resultado.' },
+    { target: 'capture-workspace', icon: Camera, title: 'Prepara tu fotografía', text: 'Busca luz natural, mira al frente y evita filtros o lentes oscuros. Captura una foto o selecciona un archivo: el análisis comenzará automáticamente.' },
+    { target: 'capture-workspace', icon: Palette, title: 'Descubre tu armonía', text: 'Al terminar, aparecerán tu estación y tu paleta. La página tomará sus colores y podrás seleccionar cada tono para probarlo sobre tu fotografía.' },
+]
+const resultSteps = [
+    { target: 'recommended-palette', icon: Palette, title: 'Prueba tus colores', text: 'Selecciona un tono de tu paleta para verlo sobre tu fotografía. También puedes copiar su código HEX para usarlo después.' },
+    { target: 'analysis-photo', icon: Shirt, title: 'Observa la diferencia', text: 'La fotografía permanece junto a tu informe. El drapeado cambia con cada tono que seleccionas para que puedas comparar su efecto.' },
+    { target: 'report-actions', icon: Palette, title: 'Guarda tu informe', text: 'Descarga tu reporte PDF, retoma una foto o finaliza y comparte tu valoración desde estos botones.' },
+]
+
+export function TutorialOverlay({ hasRecommendation = false, onClose }) {
+    const [stepIndex, setStepIndex] = useState(0)
+    const [layout, setLayout] = useState(null)
+    const cardRef = useRef(null)
+    const closeRef = useRef(onClose)
+    closeRef.current = onClose
+    const maskId = useId().replace(/:/g, '')
+    const steps = hasRecommendation ? resultSteps : captureSteps
+    const step = steps[stepIndex]
+    const Icon = step.icon
 
     useEffect(() => {
-        const checkRect = () => {
-            const el = document.getElementById(targetId);
-            if (el) {
-                setRect(el.getBoundingClientRect());
+        const previousFocus = document.activeElement
+        const previousOverflow = document.body.style.overflow
+        document.body.style.overflow = 'hidden'
+
+        const handleKey = (event) => {
+            if (event.key === 'Escape') closeRef.current()
+            if (event.key !== 'Tab') return
+            const buttons = [...cardRef.current.querySelectorAll('button:not(:disabled)')]
+            const first = buttons[0], last = buttons.at(-1)
+            if (event.shiftKey && (document.activeElement === first || document.activeElement === cardRef.current)) {
+                event.preventDefault(); last?.focus()
+            } else if (!event.shiftKey && (document.activeElement === last || document.activeElement === cardRef.current)) {
+                event.preventDefault(); first?.focus()
             }
-            setWindowSize({ w: window.innerWidth, h: window.innerHeight });
-        };
-        checkRect();
-        window.addEventListener('resize', checkRect);
-        window.addEventListener('scroll', checkRect, true);
-
-        // Polling during the initial animation so it tracks perfectly
-        const interval = setInterval(checkRect, 100);
-        const timeout = setTimeout(() => clearInterval(interval), 2000);
-
+        }
+        window.addEventListener('keydown', handleKey)
         return () => {
-            window.removeEventListener('resize', checkRect);
-            window.removeEventListener('scroll', checkRect, true);
-            clearInterval(interval);
-            clearTimeout(timeout);
-        };
-    }, [targetId]);
+            document.body.style.overflow = previousOverflow
+            window.removeEventListener('keydown', handleKey)
+            if (previousFocus?.isConnected) previousFocus.focus()
+        }
+    }, [])
 
-    // Prevent body scroll and handle Escape key
-    useEffect(() => {
-        document.body.style.overflow = 'hidden';
-        
-        const handleKeyDown = (e) => {
-            if (e.key === 'Escape') {
-                onClose();
-            }
-        };
+    const ready = Boolean(layout)
+    useEffect(() => { if (ready) cardRef.current?.focus() }, [ready])
 
-        window.addEventListener('keydown', handleKeyDown);
-        
+    useLayoutEffect(() => {
+        const target = document.getElementById(step.target)
+        // Show the actual current control rather than a recording of a previous UI.
+        target?.scrollIntoView({ behavior: 'instant', block: 'center', inline: 'nearest' })
+        const measure = () => {
+            setLayout(placeTutorial(target?.getBoundingClientRect(), window.innerWidth, window.innerHeight, cardRef.current?.getBoundingClientRect().height || 280))
+        }
+        measure()
+        const observer = new ResizeObserver(measure)
+        if (target) observer.observe(target)
+        if (cardRef.current) observer.observe(cardRef.current)
+        window.addEventListener('resize', measure)
+        window.addEventListener('scroll', measure, true)
+        // Track the short entrance animation of the capture/results workspace.
+        const interval = setInterval(measure, 50)
+        const timeout = setTimeout(() => clearInterval(interval), 650)
         return () => {
-            document.body.style.overflow = '';
-            window.removeEventListener('keydown', handleKeyDown);
-        };
-    }, [onClose]);
+            observer.disconnect(); clearInterval(interval); clearTimeout(timeout)
+            window.removeEventListener('resize', measure)
+            window.removeEventListener('scroll', measure, true)
+        }
+    }, [step.target, stepIndex])
 
-    if (!rect) return null;
-
-    const padding = 12;
-    const borderThick = 4; // Asegura margen para que el brillo no se salga de la pantalla
-    const t = Math.max(borderThick, rect.top - padding);
-    const l = Math.max(borderThick, rect.left - padding);
-
-    // Clamp ancho y alto para que `right` y `bottom` caigan firmemente DENTRO de la pantalla
-    const w = Math.min(windowSize.w - l - borderThick, rect.width + padding * 2);
-    const h = Math.min(windowSize.h - t - borderThick, rect.height + padding * 2);
-
-    const r = l + w;
-    const b = t + h;
-
-    // Lógica de posicionamiento inteligente para el tooltip
-    // Si hay poco espacio a la derecha (> 70% de la pantalla), ponerlo a la izquierda
-    const showOnLeft = r > windowSize.w * 0.7;
-    const tooltipLeft = showOnLeft ? (l - 350) : (r + 30); // 350px es un ancho estimado del tooltip
-
-    const maskStyle = {
-        background: 'rgba(0, 0, 0, 0.4)', /* Más transparente para que pase la luz del fondo */
-        backdropFilter: 'blur(12px)',
-        WebkitBackdropFilter: 'blur(12px)', /* Soporte para Safari/iOS */
-        position: 'fixed',
-        zIndex: 9998
-    };
-
-    return (
-        <div className="tutorial-container fade-in">
-            {/* 4 dark panels to create the hole */}
-            <div style={{ ...maskStyle, top: 0, left: 0, width: '100%', height: t }} />
-            <div style={{ ...maskStyle, top: b, left: 0, width: '100%', height: windowSize.h - b }} />
-            <div style={{ ...maskStyle, top: t, left: 0, width: l, height: h }} />
-            <div style={{ ...maskStyle, top: t, left: r, width: windowSize.w - r, height: h }} />
-
-            {/* Glowing border around the hole */}
-            <div
-                className="tutorial-spotlight"
-                style={{
-                    position: 'fixed',
-                    top: t,
-                    left: l,
-                    width: w,
-                    height: h,
-                    zIndex: 9999
-                }}
-            />
-
-            {/* Tooltip */}
-            <div
-                className={`tutorial-tooltip ${showOnLeft ? 'slide-in-right' : 'slide-in-left'}`}
-                style={{
-                    position: 'fixed',
-                    top: Math.max(20, t + (h / 2) - 80),
-                    left: tooltipLeft,
-                    zIndex: 10000
-                }}
-            >
-
-                {/* Video Tutorial */}
-                <div className="tutorial-video-container">
-                    <video
-                        className="tutorial-video"
-                        autoPlay
-                        loop
-                        muted
-                        playsInline
-                    >
-                        {/* video del tutorial */}
-                        <source src="/videos/tutorial.mp4" type="video/mp4" />
-                        Tu navegador no soporta el formato de video.
-                    </video>
+    return createPortal(
+        <div className="tutorial-container">
+            {layout && <svg className="tutorial-shade" width="100%" height="100%" aria-hidden="true">
+                <defs><mask id={maskId}><rect width="100%" height="100%" fill="white" />{layout.hole && <rect x={layout.hole.x} y={layout.hole.y} width={Math.max(0, layout.hole.right - layout.hole.x)} height={Math.max(0, layout.hole.bottom - layout.hole.y)} rx="16" fill="black" />}</mask></defs>
+                <rect width="100%" height="100%" fill="#02040c" opacity=".8" mask={`url(#${maskId})`} />
+                {layout.hole && <rect className="tutorial-target-ring" x={layout.hole.x} y={layout.hole.y} width={Math.max(0, layout.hole.right - layout.hole.x)} height={Math.max(0, layout.hole.bottom - layout.hole.y)} rx="16" />}
+            </svg>}
+            <section ref={cardRef} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="tutorial-title" aria-describedby="tutorial-description" className="tutorial-tooltip" style={{ left: layout?.x ?? 16, top: layout?.y ?? 16, width: layout?.width ?? 'min(344px, calc(100vw - 32px))', visibility: layout ? 'visible' : 'hidden' }}>
+                <div className="tutorial-topline"><span>GUÍA RÁPIDA · {stepIndex + 1} / {steps.length}</span><button className="tutorial-close" onClick={onClose} aria-label="Cerrar tutorial"><X size={17} /></button></div>
+                <div className="tutorial-step-icon"><Icon size={23} strokeWidth={1.5} /></div>
+                <h2 id="tutorial-title">{step.title}</h2>
+                <p id="tutorial-description">{step.text}</p>
+                <div className="tutorial-dots" aria-hidden="true">{steps.map((_, index) => <span key={index} className={index === stepIndex ? 'active' : ''} />)}</div>
+                <div className="tutorial-actions">
+                    <button className="tutorial-back" onClick={() => setStepIndex(stepIndex - 1)} disabled={stepIndex === 0}><ArrowLeft size={15} /> Atrás</button>
+                    <button className="btn-tutorial-ok" onClick={() => stepIndex === steps.length - 1 ? onClose() : setStepIndex(stepIndex + 1)}>{stepIndex === steps.length - 1 ? '¡Entendido!' : 'Siguiente'}<ArrowRight size={15} /></button>
                 </div>
-
-                <div className="tooltip-header">
-                    <Camera size={24} className="tooltip-icon" />
-                    <h3>Importante</h3>
-                </div>
-                <p>{text}</p>
-                <button className="btn-tutorial-ok" onClick={onClose}>
-                    ¡Entendido!
-                </button>
-            </div>
-        </div>
-    );
+            </section>
+        </div>, document.body,
+    )
 }

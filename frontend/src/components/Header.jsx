@@ -1,15 +1,13 @@
-import { Sparkles } from 'lucide-react'
+import { Sparkles, ArrowUpRight } from 'lucide-react'
 
-export function Header() {
+export function Header({ showAnalytics = false }) {
     return (
         <header className="app-header">
-            <div className="logo">
-                <Sparkles size={24} style={{ display: 'inline', marginRight: '8px' }} />
-                ChromaSense
-            </div>
-            <nav>
-                {/* Placeholder for nav items if needed */}
-            </nav>
+            <a className="brand" href="/" aria-label="ChromaSense, inicio">
+                <Sparkles size={27} />
+                <span>chroma<span className="brand-light">sense</span><sup>®</sup></span>
+            </a>
+            {showAnalytics && <a className="analytics-link" href="/analytics/">Analítica <ArrowUpRight size={16} /></a>}
         </header>
     )
 }

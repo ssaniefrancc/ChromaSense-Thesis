@@ -264,33 +264,19 @@ const TrendColors = ({ season }) => {
     );
 };
 
-const chromaticProfiles = {
-    "Primavera Clara": { temp: 65, light: 85, chroma: 65 },
-    "Primavera Verdadera": { temp: 90, light: 60, chroma: 80 },
-    "Primavera Brillante": { temp: 60, light: 55, chroma: 90 },
-    "Verano Claro": { temp: 35, light: 85, chroma: 35 },
-    "Verano Verdadero": { temp: 10, light: 65, chroma: 20 },
-    "Verano Suave": { temp: 40, light: 50, chroma: 15 },
-    "Otoño Suave": { temp: 60, light: 45, chroma: 25 },
-    "Otoño Verdadero": { temp: 90, light: 30, chroma: 35 },
-    "Otoño Profundo": { temp: 65, light: 15, chroma: 40 },
-    "Invierno Profundo": { temp: 35, light: 15, chroma: 65 },
-    "Invierno Verdadero": { temp: 10, light: 30, chroma: 85 },
-    "Invierno Brillante": { temp: 40, light: 45, chroma: 90 }
-};
-
 const ChromaticMetric = ({ label, leftLabel, rightLabel, value, colors }) => {
+    const safeValue = Math.max(0, Math.min(100, Number.isFinite(value) ? value : 50));
     const gradient = `linear-gradient(to right, ${colors.join(', ')})`;
     return (
         <div className="metric-row">
             <div className="metric-header">
                 <span className="metric-title">{label}</span>
-                <span className="metric-value">{value}%</span>
+                <span className="metric-value">{Math.round(safeValue)}/100</span>
             </div>
             <div className="metric-slider-track" style={{ background: gradient }}>
                 <div 
                     className="metric-slider-thumb"
-                    style={{ left: `${value}%` }}
+                    style={{ left: `${safeValue}%` }}
                 />
             </div>
             <div className="metric-labels">
@@ -301,8 +287,8 @@ const ChromaticMetric = ({ label, leftLabel, rightLabel, value, colors }) => {
     );
 };
 
-const ScientificProfile = ({ season, selectedDrapeColor }) => {
-    const profile = chromaticProfiles[season] || chromaticProfiles["Invierno Verdadero"];
+const ChromaticProfile = ({ selectedDrapeColor, profile }) => {
+    const dimensions = profile || {};
     
     return (
         <BentoCard 
@@ -314,31 +300,38 @@ const ScientificProfile = ({ season, selectedDrapeColor }) => {
         >
             <h2 className="card-title">
                 <Sliders size={24} color={selectedDrapeColor || "var(--primary-color)"} style={{ transition: 'color 0.5s ease-in-out' }} />
-                Perfil Cromático Científico
+                Perfil Cromático Estimado
             </h2>
             <p className="trend-card-desc" style={{ marginBottom: '1.5rem' }}>
-                Coordenadas analíticas basadas en el contraste de reflectancia y la temperatura del color medidos en tus rasgos.
+                Índices visuales de 0 a 100 calculados con esta foto; no son porcentajes ni niveles de confianza. La iluminación, el maquillaje y el balance de blancos pueden cambiar los colores detectados.
             </p>
             <div className="metrics-container">
                 <ChromaticMetric 
                     label="Temperatura (Calidez)" 
                     leftLabel="Frío (Cool)" 
                     rightLabel="Cálido (Warm)" 
-                    value={profile.temp}
+                    value={dimensions.temperature_index}
                     colors={['#3b82f6', 'rgba(59,130,246,0.1)', 'rgba(239,68,68,0.1)', '#ef4444']}
                 />
                 <ChromaticMetric 
                     label="Luminosidad" 
                     leftLabel="Oscuro (Deep)" 
                     rightLabel="Claro (Light)" 
-                    value={profile.light}
+                    value={dimensions.lightness_index}
                     colors={['#0f172a', 'rgba(255,255,255,0.1)', '#f8fafc']}
                 />
                 <ChromaticMetric 
-                    label="Croma (Saturación/Contraste)" 
-                    leftLabel="Suave (Muted)" 
-                    rightLabel="Brillante (Bright)" 
-                    value={profile.chroma}
+                    label="Contraste estimado" 
+                    leftLabel="Bajo" 
+                    rightLabel="Alto" 
+                    value={dimensions.contrast_index}
+                    colors={['#64748b', 'rgba(100,116,139,0.1)', '#334155']}
+                />
+                <ChromaticMetric 
+                    label="Croma estimado" 
+                    leftLabel="Apagado" 
+                    rightLabel="Brillante" 
+                    value={dimensions.chroma_index}
                     colors={['#64748b', 'rgba(139,92,246,0.1)', '#8b5cf6']}
                 />
             </div>
@@ -368,7 +361,7 @@ export function Results({ recommendation, selectedDrapeColor, setSelectedDrapeCo
                     Tu Estación: {recommendation.season}
                 </h2>
                 <p style={{ color: 'var(--text-secondary)' }}>
-                    Basado en el perfil matemático de luminosidad, temperatura y contraste de tu piel, ojos y cabello, tu colorimetría se clasifica oficialmente como <strong>{recommendation.season}</strong>.
+                    La foto sugiere la estación <strong>{recommendation.season}</strong> a partir de muestras estimadas de piel, cabello y, cuando se detecta bien, iris. El resultado puede variar con la iluminación y no sustituye un análisis con drapeado.
                 </p>
             </BentoCard>
 
@@ -377,7 +370,7 @@ export function Results({ recommendation, selectedDrapeColor, setSelectedDrapeCo
                     <Palette size={24} color="var(--secondary-color)" />
                     Paleta Recomendada
                 </h2>
-                <div className="palette-display">
+                <div id="recommended-palette" className="palette-display">
                     {recommendation.colors.map((color, index) => (
                         <div style={{ position: 'relative' }} key={index}>
                             <motion.button
@@ -420,8 +413,11 @@ export function Results({ recommendation, selectedDrapeColor, setSelectedDrapeCo
                 </div>
             </BentoCard>
 
-            {/* Nueva sección: Perfil Cromático Científico */}
-            <ScientificProfile season={recommendation.season} />
+            {/* Perfil calculado a partir de las muestras de esta foto */}
+            <ChromaticProfile
+                profile={recommendation.chromaticProfile}
+                selectedDrapeColor={selectedDrapeColor}
+            />
 
             {/* Nueva sección: Tendencias 2025 */}
             <TrendColors season={recommendation.season} />
