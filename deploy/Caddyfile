@@ -1,0 +1,15 @@
+{$SITE_ADDRESS:chromasense.tech} {
+    encode zstd gzip
+    request_body {
+        max_size 20MB
+    }
+    @api path /api /api/*
+    handle @api {
+        reverse_proxy backend:5000
+    }
+    handle {
+        root * /srv
+        try_files {path} /index.html
+        file_server
+    }
+}
